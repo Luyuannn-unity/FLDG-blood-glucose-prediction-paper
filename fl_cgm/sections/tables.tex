@@ -1,0 +1,47 @@
+% paper/fl_cgm/sections/tables.tex : the tables of the paper. main.tex inputs this file.
+% One session edits one section file. Rules, sources of numbers and citation checks: ../WRITING_GUIDE.md
+% ---------------------------------------------------------------------------
+\clearpage
+\begin{table}[p]
+\centering
+\caption{\textbf{Cohorts.} Real patient-days count real CGM readings only (five minutes each). Test people per
+rotation: the size of one of the five test groups.}
+\label{tab:data}
+\small
+\begin{adjustbox}{max width=\textwidth}\begin{tabular}{llllrrr}
+\toprule
+Cohort & Role & Held at & Population & People & Patient-days & Test people per rotation \\
+\midrule
+\tabin{generated/tab_data.tex}
+\bottomrule
+\end{tabular}\end{adjustbox}
+\end{table}
+
+% Master table of the Results (results session, 2026-12-09). Body: generated/tab_master.tex (make_numbers.py).
+% It replaces the 30-minute RMSE table and the four difference tables of the first draft. Their bodies are
+% still generated (tab_rmse_*.tex, tab_diff_*.tex, tab_fl_cl.tex, tab_context.tex) for the Supplement.
+\providecommand{\best}[1]{\textbf{#1}}
+\providecommand{\owncell}[1]{{\setlength{\fboxsep}{1.2pt}\colorbox{black!12}{#1}}}
+\begin{table}[p]
+\centering
+\rotatebox{90}{\begin{minipage}{0.97\textheight}
+\centering
+\caption{\textbf{Forecast error of every model at every site.} Test RMSE in mg/dL on real targets at
+30\,/\,60\,/\,120 minutes, pooled over five rotations. Rows are models, grouped by the data they trained on. Columns
+are the sites they were tested on. No model was tested on people it trained on. FedAvg and CL form one pair, and FedDF
+and CL + pool form the other. Shaded: a Local model on its own site. Bold: the lowest error in a column at that
+horizon (persistence left out). A dash: the model was not scored there.}
+\label{tab:res-master}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{adjustbox}{max width=\linewidth}\begin{tabular}{l*{9}{c}}
+\toprule
+ & \multicolumn{5}{c}{Client sites} & \multicolumn{4}{c}{New sites} \\
+\cmidrule(lr){2-6}\cmidrule(lr){7-10}
+Model & ReplaceBG & WISDM & CITY & T1D-UOM & ARISES & ABC4D & Flair & RT-CGM & SENCE \\
+\midrule
+\tabin{generated/tab_master.tex}
+\bottomrule
+\end{tabular}\end{adjustbox}
+\end{minipage}}
+\end{table}

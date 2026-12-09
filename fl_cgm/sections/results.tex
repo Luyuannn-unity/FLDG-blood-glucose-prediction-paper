@@ -1,0 +1,143 @@
+% paper/fl_cgm/sections/results.tex : the results of the paper. main.tex inputs this file.
+% One session edits one section file. Rules, sources of numbers and citation checks: ../WRITING_GUIDE.md
+% Structure agreed with the author on 2026-12-09: one master table (tab:res-master, in tables.tex), then one
+% comparison figure per subsection. Figures come from ../make_figures.py, the table from ../make_numbers.py.
+% Draft of 2026-12-09, to be rewritten paragraph by paragraph with the author.
+% ---------------------------------------------------------------------------
+\section*{Results}
+
+\subsection*{A federation of five cohorts across three institutions}
+
+Table~\ref{tab:data} lists the cohorts. The five client cohorts held \V{data/client/patients} people and
+\V{data/client/days} patient-days of real CGM readings. Imperial College London held ARISES. Newcastle University
+hosted T1D-UOM. University College London hosted ReplaceBG, WISDM and CITY. A coordination server ran on a cloud
+machine. Each site pulled tasks from the server, trained on its own data, and sent back model weights and pooled
+scores. ARISES and ABC4D never left Imperial. The four new sites were ABC4D at Imperial and three public cohorts:
+Flair, RT-CGM and SENCE. Together they held \V{data/new/patients} people.
+
+The run trained \V{run/runs} models in \V{run/tasks} tasks, with \V{run/taskhours}~GPU-hours of work across the sites.
+Every model forecasts the next 120 minutes from up to seven days of past readings (Methods). A Local model trained on
+one cohort only. Four shared models trained on the five client cohorts, and they form two pairs. In the first pair,
+FedAvg averaged the client models after each round, and CL trained one model on all five cohorts at one site, as if
+the data could be pooled. CL is the level that FedAvg aims for. The second pair also used a pool of public CGM data
+from other studies. FedDF added a distillation step at the server, which ran on this pool. CL + pool added the same
+pool to CL as training data, and it is the level that FedDF aims for. In each pair only the first model is federated.
+
+Table~\ref{tab:res-master} gives the error of every model at every site. Rows are models, grouped by the data they
+trained on. Columns are the sites they were tested on. Each cell holds the root mean square error (RMSE) at 30, 60 and
+120 minutes. The figures below show the same results as differences from each site's own Local model.
+
+\subsection*{Client sites gain from joining, and distillation closes the gap to centralised training}
+
+Figure~\ref{fig:res-client} places each shared model against the Local model of the same site. Zero is the Local
+model, and a point to the left of zero is a better model.
+
+\begin{figure}[tb]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_res_client.pdf}
+\caption{\textbf{Client sites: each shared model against the site's own Local model.} RMSE of the model minus RMSE of
+the Local model of the same site, in mg/dL, with 95\% confidence interval. Zero is the Local model. Blue: trained on
+the five client cohorts. Orange: the same, with the public pool. Filled circles are federated models and open squares
+are their centralised partners. The two blocks have different scales.}
+\label{fig:res-client}
+\end{figure}
+
+FedAvg and CL, the pair without the public pool, both beat Local at every client site at 30 minutes, in all five test
+rotations. The gain depended on the size of the cohort. Over the three large cohorts, FedAvg minus Local was
+\DCI{client_vs_local_big3/30/FedAvgvsLocal/mean}~mg/dL and CL minus Local was
+\DCI{client_vs_local_big3/30/CLvsLocal/mean}. The two small cohorts gained far more. For FedAvg the difference was
+\DCI{client_vs_local/30/FedAvgvsLocal/T1D-UOM}~mg/dL at T1D-UOM (\V{data/T1D-UOM/patients} people) and
+\DCI{client_vs_local/30/FedAvgvsLocal/ARISES} at ARISES (\V{data/ARISES/patients} people). A Local model on ARISES
+reached its best validation score by round \V{conv/LocalLCARISES/max} of 50 in every rotation and then got worse. The
+cohort is too small to train a model alone.
+
+Within this pair, FedAvg stopped short of CL at every client site. Averaged over the five, its error was
+\DCI{client_vs_cl/30/FedAvgvsCL/mean}~mg/dL higher. The gap was widest at CITY
+(\DCI{client_vs_cl/30/FedAvgvsCL/CITY}~mg/dL).
+
+FedDF and CL + pool, the pair with the public pool, sat further from Local at the large sites and close to each other
+everywhere. FedDF differed from CL + pool by \DCI{client_vs_cl/30/FedDFvsCLpool/mean}~mg/dL over the five clients. So
+distillation brought the federated model to the level of its centralised partner, which averaging did not. FedDF beat
+FedAvg by \DA{client_vs_cl/30/FedDFvsFedAvg/mean}~mg/dL, in \DK{client_vs_cl/30/FedDFvsFedAvg/mean} rotations, and it
+matched CL itself (\DCI{client_vs_cl/30/FedDFvsCL/mean}~mg/dL). The pool as extra training data explains little of
+this. Added to CL, it changed the error by \DCI{client_vs_cl/30/CLpoolvsCL/mean}~mg/dL.
+
+The same order held at 60 and 120 minutes, with these exceptions. FedAvg tied with Local at CITY at 120 minutes
+(\DCI{client_vs_local/120/FedAvgvsLocal/CITY}~mg/dL). FedDF fell slightly behind CL + pool at 120 minutes
+(\DCI{client_vs_cl/120/FedDFvsCLpool/mean}~mg/dL). At T1D-UOM, the smallest public client, distillation did not help:
+FedDF minus FedAvg was \DCI{client_vs_cl/30/FedDFvsFedAvg/T1D-UOM}~mg/dL at 30 minutes. Distillation roughly doubled
+the compute per run (\V{conv/FedDFLC/hours} task-hours against \V{conv/FedAvgLC/hours} for FedAvg).
+
+\subsection*{New sites gain most where data are scarce and horizons are short}
+
+The four new sites took no part in training. Without any training of its own, a new site can borrow the Local model of
+one client site, or it can take a shared model. If it has enough data, it can also train its own Local model.
+Figure~\ref{fig:res-new} places the first two options against the third. No model in this figure was retrained at the
+new site.
+
+\begin{figure}[tb]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_res_new.pdf}
+\caption{\textbf{New sites: borrowed and shared models against the new site's own Local model, without retraining.}
+RMSE of the model minus RMSE of the Local model trained at the new site, in mg/dL, with 95\% confidence interval.
+Colours and markers as in Fig.~\ref{fig:res-client}. Triangles are the Local models of the five client sites, scored
+at the new site: the best of the five, picked with hindsight, and the mean of the five. They have no interval yet. At
+the large new sites the mean of the five is off the scale, and its value is printed at the right edge.}
+\label{fig:res-new}
+\end{figure}
+
+Borrowing one site's model was the weakest option. At Flair, RT-CGM and SENCE even the best of the five single-site
+models, picked with hindsight, had a higher error than the site's own Local model at 30 minutes
+(\V{single/30/bestvsLocal/pubmean}~mg/dL on average). The mean of the five was far worse
+(\V{single/30/meanvsLocal/pubmean}~mg/dL), because the models of the two small client cohorts transfer badly
+(Table~\ref{tab:res-master}). The shared models transferred better. FedAvg had a lower error than the best single-site
+model in \V{single/FedAvg/winsbest} of the \V{single/ncells} combinations of new site and horizon, and FedDF in
+\V{single/FedDF/winsbest}. \todo{These comparisons have no confidence interval yet, except at ABC4D. Requested from
+the analysis script.}
+
+ABC4D, a hospital cohort of \V{data/ABC4D/patients} people, gained the most from a shared model. FedDF minus Local was
+\DCI{new_vs_local/30/FedDFvsLocal/ABC4D}~mg/dL at 30 minutes and \DCI{new_vs_local/120/FedDFvsLocal/ABC4D} at 120
+minutes. FedDF minus the best single-site model there (\V{single/30/bestname/ABC4D}) was
+\DCI{single_on_abc4d/30/FedDFvsLocalReplaceBG/ABC4D}~mg/dL.
+
+The three public new sites are large, and their own Local models are strong. Here the result depended on the horizon
+and on the pair. At 30 minutes FedDF and CL + pool beat Local (\DCI{new_vs_local_pub/30/FedDFvsLocal/mean} and
+\DCI{new_vs_local_pub/30/CLpoolvsLocal/mean}~mg/dL). CL beat it by less (\DCI{new_vs_local_pub/30/CLvsLocal/mean}), and
+FedAvg tied with it (\DCI{new_vs_local_pub/30/FedAvgvsLocal/mean}). At 120 minutes no shared model beat Local. FedAvg
+minus Local was \DCI{new_vs_local_pub/120/FedAvgvsLocal/mean}~mg/dL and FedDF minus Local was
+\DCI{new_vs_local_pub/120/FedDFvsLocal/mean}. The largest loss was at SENCE, a cohort of young children (FedDF
+\DCI{new_vs_local/120/FedDFvsLocal/SENCE}~mg/dL at 120 minutes).
+
+The two pairs kept their order at the new sites. FedAvg minus CL was \DCI{new_vs_cl/30/FedAvgvsCL/mean}~mg/dL at 30
+minutes, and FedDF matched CL + pool (\DCI{new_vs_cl/30/FedDFvsCLpool/mean}~mg/dL).
+
+A new site can also adapt a shared model on its own data. At ABC4D the validation set held three people per rotation.
+In all \V{ft/abc4d/n} finetuning runs, no epoch of finetuning beat the starting model on validation, so the finetuned
+model equalled the shared model. \todo{Finetunes on Flair, RT-CGM and SENCE (campaign realft) are running. Add their
+results here, after the zero-shot results: finetuned minus zero-shot, finetuned minus Local, FedDF against CL after
+finetuning.}
+
+\subsection*{A longer context helps shared models more than Local models}
+
+All models above read up to seven days of past CGM. We also trained every model with only the last six hours and
+scored it at the client sites (Fig.~\ref{fig:res-context}). The six-hour models were not scored at the new sites, so
+this finding holds for client sites only.
+
+\begin{figure}[tb]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_res_context.pdf}
+\caption{\textbf{Seven days of context against six hours, client sites.} RMSE of each model minus RMSE of the same
+model with six hours of context, in mg/dL, mean over the client sites, with 95\% confidence interval. Negative means
+the longer context is better. Colours and markers as in Fig.~\ref{fig:res-client}.}
+\label{fig:res-context}
+\end{figure}
+
+The longer context helped every model at 120 minutes, but it helped the shared models more. Over the five clients it
+lowered the error at 120 minutes by \DA{lc_vs_6h/120/FedDFvsFedDF6h/mean}~mg/dL for FedDF,
+\DA{lc_vs_6h/120/FedAvgvsFedAvg6h/mean} for FedAvg and \DA{lc_vs_6h/120/CLvsCL6h/mean} for CL, against
+\DA{lc_vs_6h/120/LocalvsLocal6h/mean} for Local. At 30 minutes Local did not gain at all
+(\DCI{lc_vs_6h/30/LocalvsLocal6h/mean}~mg/dL), while FedDF did (\DCI{lc_vs_6h/30/FedDFvsFedDF6h/mean}). The context
+therefore changed how FL compares with Local. At the three large clients at 120 minutes, FedAvg was worse than Local
+with six hours of context (\DCI{vs_local_6h_big3/120/FedAvg6hvsLocal6h/mean}~mg/dL) and better with seven days
+(\DCI{client_vs_local_big3/120/FedAvgvsLocal/mean}). \todo{Local models on the large cohorts were still improving at
+round 50. Add the 100-round Local check (campaigns expLC100, real\_local100) here.}
