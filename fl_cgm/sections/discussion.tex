@@ -1,44 +1,84 @@
 % paper/fl_cgm/sections/discussion.tex : the discussion of the paper. main.tex inputs this file.
 % One session edits one section file. Rules, sources of numbers and citation checks: ../WRITING_GUIDE.md
+% Draft of 2026-12-09 (second draft, plan agreed with the author the same day). Seven paragraphs, no subheadings:
+%   1 summary, 2 who gains, 3 averaging against distillation, 4 a rule for new sites, 5 context length,
+%   6 limits, 7 close.
+% Author's choices: say that the gain at large sites is small. No MLDG. No account of faults during the run.
+% Hypoglycaemia and error grids stay a limit. No comparison with RMSE published by others (the two papers on
+% RT-CGM use a small subset of clean sequences and are not comparable).
+% Waits on results: paragraph 4 on the finetunes (campaign realft), paragraph 5 on the 100-round Local check.
+% Citations: ../citation_checks/discussion.md
 % ---------------------------------------------------------------------------
 \section*{Discussion}
 
-Federated learning between real institutions gave every client a better forecasting model than it could train alone.
-The gain was small for cohorts with hundreds of people and large for the two cohorts with about a dozen. This is the
-setting that matters most in practice. A single clinic rarely has data from hundreds of people with CGM, and a model
-trained on a few dozen overfits within a few rounds. The federation also beat the best model trained on any single
-large public cohort, so the benefit came from training together, not only from borrowing a bigger dataset.
+We ran federated learning over the internet between three institutions and tested every model on people it had never
+seen. Four findings stand out. A site that joined got a better model than it could train alone, and the smallest
+sites gained the most. Federated averaging fell short of centralised training, and distillation on public data closed
+the gap. At new sites the shared models helped where data were scarce and horizons were short, and they did not beat
+a large site's own model at two hours. A longer context helped the shared models more than the single-site models.
 
-Plain federated averaging fell short of pooled training by about a quarter of a mg/dL. Distillation at the server
-removed that gap. FedDF matched centralised training on the clients and slightly beat it on new sites. FedDF needs a
-pool of unlabelled data at the server. Public CGM datasets can fill this role, and the same public data added to
-pooled training gave CL only a small gain. FedDF did not help the smallest public client, T1D-UOM, which suggests
-that the distilled model leans towards the large cohorts. The price of distillation is compute at the server, about
-twice the cost of a FedAvg run in our setup.
+The size of the gain followed the size of the site. At the three large client sites FedDF lowered the 30-minute error
+by \DA{client_vs_local_big3/30/FedDFvsLocal/mean}~mg/dL, against errors of \R{30/Local/WISDM} to
+\R{30/Local/CITY}~mg/dL for the Local models. This gain held in every test rotation, but it is small, and we do not
+claim that it would change care. At the two small client sites the gain was
+\DA{client_vs_local/30/FedDFvsLocal/T1D-UOM} and \DA{client_vs_local/30/FedDFvsLocal/ARISES}~mg/dL. A model trained on
+a dozen people overfits within a few rounds. The case for FL in glucose forecasting therefore rests on small sites,
+and many clinical cohorts are small. A large site loses nothing by joining, and its data are what a small site gains
+from. A small site could instead borrow the Local model of one large site. The shared models beat that option too, so
+training together adds more than access to one large cohort. Sun et al.\ found that a federated model beat models
+trained on local data in a study with simulated subjects~\cite{sun2025multicontinental}. Our results agree, and they
+add that with clinical data the benefit is uneven.
 
-New sites gained most when their own data were scarce. ABC4D, with \V{data/ABC4D/patients} people, gained more than a
-mg/dL at every horizon without any training on its data. The large public cohorts gained only at 30 minutes. At two
-hours their own models were better, most clearly for young children in SENCE. A shared model learns the average
-glucose dynamics of its clients. Long-range dynamics depend more on the local population, its age and its treatment.
-A site with enough data of its own should therefore compare a shared model with a local one before relying on it for
-long horizons. Finetuning on a few validation patients could not show a gain at ABC4D. A site needs enough data to
-check that finetuning helps.
+FedAvg fell short of CL at every client site. The gap was widest at CITY, a cohort of teenagers and young adults
+(\DCI{client_vs_cl/30/FedAvgvsCL/CITY}~mg/dL at 30 minutes). This fits what is known about averaging. When sites
+differ, the site models drift apart during a round, and averaging them works less
+well~\cite{li2020fedprox,karimireddy2020scaffold}. FedDF removed the gap. After each round, the averaged model is
+trained on public data to match the mean forecast of the site models~\cite{lin2020feddf}. The public data themselves
+were not the reason. Used as extra training data in CL, they changed the error by only
+\DA{client_vs_cl/30/CLpoolvsCL/mean}~mg/dL. So distillation seems to add a better way to merge the site models, not
+more data. This suits glucose forecasting, because public CGM datasets exist. We used \V{pool/nsources} of them.
+Distillation has a price. It needs a GPU and a copy of the public data, and it about doubled the compute of a run. It
+also gave no gain over FedAvg at T1D-UOM, the smallest public client, and we do not know why.
 
-Seven days of context helped all models, and it helped the shared models most. A model with a longer input has more
-to learn, and more data lets it learn it. This suggests that richer inputs will widen the benefit of federation.
+For a new site, the results suggest a simple rule. A site with little data should take the shared model. ABC4D, with
+\V{data/ABC4D/patients} people, gained \DA{new_vs_local/30/FedDFvsLocal/ABC4D} to
+\DA{new_vs_local/120/FedDFvsLocal/ABC4D}~mg/dL across the three horizons without any training on its own data. A site
+with a large cohort gained little at 30 minutes and nothing at two hours, where its own model was as good or better.
+The loss was clearest at SENCE, a cohort of children aged two to seven. No client cohort held children this young.
+\todo{Confirm the ages of T1D-UOM and ARISES. ReplaceBG, WISDM and CITY are checked.} A likely reason for the pattern
+is that a short forecast follows the recent trend of the sensor signal, which behaves alike in everyone. A two-hour
+forecast depends on meals, insulin and daily routine, which differ between populations. If so, who is in a federation
+matters as well as how many. A federation meant to serve children should include children. \todo{Finetunes on Flair,
+RT-CGM and SENCE (campaign realft): say here whether finetuning removes the loss at two hours, and whether a
+finetuned shared model beats the site's own model.} At ABC4D finetuning could not be judged. With only a few
+validation people per rotation, no finetuned model beat its starting model on validation. A site needs enough people
+to check a model before it changes it. Large pretrained CGM models also forecast well for groups they have not
+seen~\cite{luo2025cgmlsm}. FL offers a way to train such a model on data that cannot be brought together.
 
-The study has limits. Four of the five client cohorts are public datasets, hosted at the partner sites to mimic
-separate institutions. Only ARISES and ABC4D are private hospital data. The two small clients have
-\V{data/T1D-UOM/patients} and \V{data/ARISES/patients} people, so each rotation tested two or three people. We pooled
-the five rotations so that every person was tested once, and our confidence intervals resample both rotations and
-people. Every model trained for at most 50 rounds. \V{conv/shared/at50} of \V{conv/shared/n} federated and centralised
-runs reached their best validation score in the last round, so some models could have improved further. We report
-RMSE only. We did not study alarms for low glucose or clinical outcomes. We did not add formal privacy guarantees such
-as differential privacy or secure aggregation. Model weights can leak information about the data, and a clinical
-deployment should add such protection.
+The length of the input changed how FL compared with Local. With six hours of context, FedAvg was worse than Local at
+CITY at two hours (\DCI{vs_local_6h/120/FedAvg6hvsLocal6h/CITY}~mg/dL). With seven days the two tied
+(\DCI{client_vs_local/120/FedAvgvsLocal/CITY}). We see two possible reasons. A week of history may tell the model
+what kind of person it is looking at, such as how variable their glucose is and when in the day it moves. A
+single-site model needs this less, because its people are more alike. Or a longer input may simply hold more to
+learn, and a shared model has more data to learn it from. We did not test either reason. The practical point holds in
+both cases. Design choices made for single-site models, such as a short context, may not suit shared models. This
+finding has two limits of its own. We scored the six-hour models at client sites only. And the Local models of the
+large cohorts were still improving when training stopped. \todo{100-round check of the Local models (campaigns
+expLC100, real\_local100): say here whether the gap between FL and Local survives longer Local training.}
 
-Running FL between real institutions also taught practical lessons. Sites differ in hardware, schedulers and network
-rules. One site's GPU ran out of memory when another job shared it, and runs stopped until the site freed the GPU.
-Network errors between a site and the server happened several times. A system that lets sites pull work, retry and
-resume is needed for runs that last days. \todo{Decide how much of the deployment experience goes here or in the
-Supplement.}
+The study has further limits. Four of the five client cohorts are public datasets that we placed at partner sites.
+Most cohorts come from clinical trials, with selected participants and supervised use of the devices, and routine
+clinic data may be less clean. The two small client cohorts hold \V{data/T1D-UOM/patients} and
+\V{data/ARISES/patients} people, so each rotation tested only two or three of them. We rotated the test set so that
+every person was tested once, and our confidence intervals resample both rotations and people. Every model trained for
+at most \V{met/rounds} rounds, and \V{conv/shared/at50} of the \V{conv/shared/n} shared models reached their best
+validation score in the last round, so some could have improved further. All methods used one model design and one set
+of training settings, which we did not tune for each method. We report RMSE only. A lower RMSE does not by itself mean
+better warnings of low glucose, and we did not study alarms, error grids or clinical outcomes. All cohorts are of
+people with type 1 diabetes. Last, we did not add formal privacy protection such as differential privacy or secure
+aggregation. Model weights can carry information about the training data, and a clinical deployment should add such
+protection.
+
+In short, FL gave small sites a forecasting model that they could not train alone. With distillation it matched
+centralised training while each cohort stayed at its site. The next steps are federations that include routine clinic
+data and young children, tests of alarms for low glucose, and privacy protection.

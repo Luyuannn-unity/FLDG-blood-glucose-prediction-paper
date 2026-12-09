@@ -101,8 +101,29 @@ The author runs one session per section at the same time. To keep them from over
       persistence jobs and 20 scoring jobs of models trained elsewhere.
     - RT-CGM is two trials (322 + 129 people). Cite both: `jdrf2008rtcgm`, `jdrf2009rtcgm`.
   - New bib keys (end of `references.bib`): `pratley2020wisdm`, `laffel2020city`, `jdrf2008rtcgm`, `jdrf2009rtcgm`,
-    `sence2021cgm`, `mcvean2023clver`, `weinstock2016shd`, `anderson2016ctr3`, `zhao2023shanghai`,
+    `sence2021cgm`, `mcvean2023clver`, `weinstock2016shd`, `jaeb_ctr3`, `zhao2023shanghai`,
     `dubosson2018d1namo`, `kingma2014adam`. The key `sence_tbd` of the first draft does not exist.
+  - Checked against the MetaboNet paper (the author's `metabonet.pdf` in the project root, read in full,
+    2026-12-09). CTR3 is cited as the Jaeb dataset, as MetaboNet cites it (author's correction). MetaboNet's Table 1
+    agrees with our people counts for ReplaceBG, Flair, T1D-UOM, HUPA-UCM, ShanghaiT1DM and OhioT1DM, and marks
+    OhioT1DM "DUA-restricted". For the owner of `statements.tex`: Jaeb's terms of use ask for an attribution
+    sentence in any publication that uses a Jaeb dataset (ReplaceBG, Flair, WISDM, CITY, SENCE, RT-CGM, CLVer, SHD,
+    CTR3). The wording is on each dataset's download page and in its Read Me file.
+  - Author, 2026-12-09: the UCL ethics line in Methods is correct, and the ABC4D reference (`abc4d_nct`) is fine.
+
+- 2026-12-09, Discussion (second draft, plan agreed with the author; `citation_checks/discussion.md`):
+  - Seven paragraphs: summary, who gains, averaging against distillation, a rule for new sites, context length,
+    limits, close. Author's choices: say that the gain at large sites is small. No MLDG. No account of faults.
+    Hypoglycaemia and error grids stay a limit. No comparison with RMSE published by others (what was read is kept
+    at the end of `citation_checks/discussion.md`).
+  - It waits on two results, marked as TODO in the text: the finetunes on Flair, RT-CGM and SENCE (paragraph 4) and
+    the 100-round Local check (paragraph 5). Whoever adds them to Results: tell the Discussion session.
+  - It leans on Results for "the shared models beat a borrowed single-site model". At Flair, RT-CGM and SENCE that
+    comparison still has no interval (Results TODO). If it fails there, the Discussion sentence must change.
+  - It needs the cohort ages (SENCE 2 to 7, no client cohort with young children). To Methods: are the ages of
+    T1D-UOM and ARISES in `tab:met-data` or its sources?
+  - Build without perl: `latexmk` fails on this PC (MiKTeX finds no perl). Use `pdflatex -jobname=build_<section>
+    main.tex`, `bibtex build_<section>`, then `pdflatex` twice.
 
 ### 1b. Citation checks
 

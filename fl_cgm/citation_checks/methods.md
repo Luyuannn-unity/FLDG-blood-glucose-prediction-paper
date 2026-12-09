@@ -3,18 +3,22 @@
 Section file: `sections/methods.tex` (lines as of 2026-12-09). 8 cited sentences in the text and 17 dataset rows in
 Table `tab:met-data` (body `generated/tab_met_data.tex`, written by `make_numbers.py`). 24 references.
 Checked by Claude on 2026-12-09. Metadata: Crossref API (arXiv API where said). Abstracts: PubMed or arXiv unless a
-line says otherwise. No paper was read in full. Format and rules: `README.md` in this folder.
+line says otherwise. The MetaboNet paper was read in full (the author's PDF, arXiv v2 of 2026-04-22: Table 1, the
+text and the reference list). No other paper was read in full. Format and rules: `README.md` in this folder.
 
 **Start with these.** They are the weakest:
-- No. 3: ABC4D is cited by its trial registry entry, not by a paper. The author says Imperial has published on
-  ABC4D. That paper is not in the bib and was not looked up.
-- Row CTR3 of the table: the paper was matched by the study group's name, 30 people and ages 18 to 66. MetaboNet's
-  own description of CTR3 was not opened.
-- Rows OhioT1DM and D1NAMO: neither paper was opened.
-- Population labels "UK, adults" (T1D-UOM, ARISES, ABC4D): only "adults" for ARISES is in a source seen.
+- Rows OhioT1DM and D1NAMO: neither paper was opened. MetaboNet's Table 1 confirms OhioT1DM's 12 people and its
+  "DUA-restricted" access.
+- Population labels "UK, adults" (T1D-UOM, ARISES, ABC4D): "adults" holds for ARISES (abstract) and for T1D-UOM
+  (MetaboNet Table 1, ages). "UK" is in no source seen.
+- Row HUPA-UCM: MetaboNet says the source data were linearly interpolated. So the patient-days of this row are not
+  all real sensor readings, although the table's caption says patient-days count real readings only.
 - No. 6: Adam is cited as an arXiv preprint. The conference version (ICLR 2015) was not confirmed.
-- People counts in the table are from our builds. Several differ from the papers (listed per row). The table does
-  not say so.
+- People counts in the table are from our builds. Several differ from the source papers (listed per row). They
+  agree with MetaboNet's Table 1 where the dataset is in MetaboNet.
+
+Settled by the author on 2026-12-09: the ABC4D reference (No. 3) is fine as it is. The UCL ethics line is correct.
+CTR3 is cited as the Jaeb dataset, as MetaboNet cites it (No. 10), not as Anderson et al. 2016.
 
 ---
 
@@ -25,7 +29,8 @@ line says otherwise. No paper was read in full. Format and rules: `README.md` in
 **[aleppo2017replacebg]** Aleppo et al., Diabetes Care 2017. https://doi.org/10.2337/dc16-2482
 - Carries: ReplaceBG is a clinical trial. Table label "adults, pump".
 - Evidence (abstract): "A randomized noninferiority clinical trial"; participants "were ≥18 years of age ... used an insulin pump".
-- Fit: good. The trial randomised 226 people. Our build has 208 (the MetaboNet release).
+- Fit: good. The trial randomised 226 people. Our build has 208, as MetaboNet's Table 1 (N 208, "RCT", age 44.1 ± 13.7,
+  Dexcom G4). MetaboNet cites the Jaeb dataset page (public.jaeb.org/dataset/546), which has the trial's title.
 - [ ] checked by the author
 
 **[pratley2020wisdm]** Pratley et al., JAMA 2020 (WISDM). https://doi.org/10.1001/jama.2020.6928
@@ -63,7 +68,8 @@ line says otherwise. No paper was read in full. Format and rules: `README.md` in
 **[bergenstal2021flair]** Bergenstal et al., Lancet 2021 (FLAIR). https://doi.org/10.1016/S0140-6736(20)32514-9
 - Carries: Flair is a clinical trial. Also L32-33 "Everyone in Flair used automated insulin delivery" and the table label.
 - Evidence (abstract): "multinational, randomised, crossover trial ... individuals aged 14-29 years old"; each person used "a MiniMed 670G hybrid closed-loop system" and "the investigational advanced hybrid closed-loop system" in turn.
-- Fit: good.
+- Fit: good. MetaboNet's Table 1: N 113, "Randomized, open-label, crossover", age 19.3 ± 4.2. MetaboNet cites the
+  Jaeb dataset page (public.jaeb.org/dataset/566, bib key `jaeb_flair`). We cite the trial paper.
 - [ ] checked by the author
 
 ### 2. L27  "T1D-UOM was recorded in daily life."
@@ -71,8 +77,8 @@ line says otherwise. No paper was read in full. Format and rules: `README.md` in
 **[alsuhaymi2025t1duom]** Alsuhaymi et al., Scientific Data 2025. https://doi.org/10.1038/s41597-025-05695-1
 - Carries: that the data are not from a trial.
 - Evidence (abstract): "longitudinal (3-month) real-world data collected from 17 PwT1D participants".
-- Fit: good for the sentence. The abstract says 17 people. Our build has 14 (the MetaboNet release). The table label
-  "UK, adults" is not in the abstract.
+- Fit: good for the sentence. The abstract says 17 people. Our build has 14, as MetaboNet's Table 1 (N 14, "Real-world
+  observational", age 46.6 ± 15.2, median 50, so "adults" holds). "UK" is in neither source.
 - [ ] checked by the author
 
 ### 3. L27-28  "ARISES and ABC4D come from studies at Imperial College London."
@@ -87,17 +93,17 @@ line says otherwise. No paper was read in full. Format and rules: `README.md` in
 **[abc4d_nct]** Imperial College London, ClinicalTrials.gov NCT02053051 (registry entry, bib entry from the old paper).
 - Carries: ABC4D is a study at Imperial.
 - Evidence (earlier check): the bib entry names Imperial College London as the sponsor. The registry page was not opened today.
-- Fit: check. A registry entry is a weak reference for a dataset. Replace it with the ABC4D paper if there is one.
-  The table label "UK, adults" has no source seen.
+- Fit: check. A registry entry, not a paper. The author accepted this reference on 2026-12-09. The table label
+  "UK, adults" has no source seen.
 - [ ] checked by the author
 
 ### 4. L28-30  "We took ReplaceBG, Flair and T1D-UOM from the MetaboNet collection, and WISDM, CITY, RT-CGM and SENCE from the data packages of the trials."
 
 **[wolff2026metabonet]** Wolff et al., J Diabetes Sci Technol 2026 (MetaboNet). https://doi.org/10.1177/19322968261441637 (read at https://arxiv.org/abs/2601.11505)
 - Carries: MetaboNet is a collection of public type 1 diabetes datasets.
-- Evidence (arXiv abstract): "Multiple publicly available T1D datasets were consolidated into a unified resource, termed the MetaboNet dataset."
-- Fit: good. Which datasets it holds is not in the abstract. That our three cohorts come from it is from our code
-  (`redo_imperial/data/build_cohorts.py`, `COHORTS`).
+- Evidence (full text, Table 1): ReplaceBG, Flair and T1D-UOM are rows of the "MetaboNet Public Subset". The text
+  says "missing values are inherent and preserved", so the release is not interpolated.
+- Fit: good. The paper is "Accepted at Journal of Diabetes Science and Technology, 2026" (first page of the PDF).
 - [ ] checked by the author
 
 ## Forecasting model
@@ -157,11 +163,16 @@ line says otherwise. No paper was read in full. Format and rules: `README.md` in
 
 ### 10. Row CTR3  "adults, automated insulin delivery"
 
-**[anderson2016ctr3]** Anderson et al., Diabetes Care 2016. https://doi.org/10.2337/dc15-2468
+**[jaeb_ctr3]** JAEB Center for Health Research, "Pilot Study 3 of Outpatient Control-to-Range: Safety and Efficacy with Day-and-Night In-Home Use (CTR3)". https://public.jaeb.org/dataset/581
 - Carries: the source and the label.
-- Evidence (abstract): "30 participants 18-66 years old with type 1 diabetes"; "2 weeks of overnight-only CLC and 2 weeks of 24/7 CLC at home"; group name "Control to Range Study Group" (PubMed).
-- Fit: check. Our notes list CTR3 with 30 people aged 18 to 66 (`redo_imperial/README.md`, line 325), which matches.
-  MetaboNet's own description of CTR3 was not opened. The pool uses 25 of the 30 people.
+- Evidence (MetaboNet full text, Table 1 and reference 35): "CTR3 [35] 30 Randomized, open-label, crossover", age 40.3 ± 12.8, median 44.0 [29.5-50.5], "Dexcom G4: 100%", "Public by JAEB DUA". Reference 35 is this Jaeb dataset. The Jaeb page (opened 2026-12-09) shows the same title.
+- Fit: good for the source (the author's correction of 2026-12-09). "Adults" fits the ages. "Automated insulin
+  delivery" is from MetaboNet's per-person therapy label in our data notes (`redo_imperial/README.md`, line 325:
+  "AID 30"), not from the paper's text. The pool uses 25 of the 30 people.
+- Not cited: Anderson et al., Diabetes Care 2016 (10.2337/dc15-2468). Its abstract matches MetaboNet's numbers (30
+  people, 43% female, median diabetes duration 19 years, ages 18 to 66, "Control to Range Study Group"), so it is
+  probably the results paper of this study. But its abstract describes a sequence of periods, not a randomised
+  crossover, and neither MetaboNet nor the Jaeb page links it. It was the first draft's reference and was removed.
 - [ ] checked by the author
 
 ### 11. Row BrisT1D  "UK, young adults"
@@ -169,7 +180,8 @@ line says otherwise. No paper was read in full. Format and rules: `README.md` in
 **[james2025brist1dpaper]** James et al., arXiv:2507.17757, 2025. https://arxiv.org/abs/2507.17757
 - Carries: the source and the label.
 - Evidence (arXiv abstract): "a longitudinal study of 24 young adults in the UK who used a smartwatch alongside their usual T1D management".
-- Fit: good. 24 in the paper, 18 in the pool (the MetaboNet release, and one person on automated delivery left out).
+- Fit: good. 24 in the paper, 19 in MetaboNet's Table 1 (age 22.1 ± 1.8), 18 in the pool (one person on automated
+  delivery left out). MetaboNet cites the dataset record (10.5523/bris.33z5jc8fa6tob21ptrugzqog08), we cite the paper.
 - [ ] checked by the author
 
 ### 12. Row SHD  "adults 60 and over"
@@ -186,7 +198,10 @@ line says otherwise. No paper was read in full. Format and rules: `README.md` in
 **[hidalgo2024hupaucm]** Hidalgo et al., Data in Brief 2024. https://doi.org/10.1016/j.dib.2024.110559
 - Carries: the source and the label.
 - Evidence (abstract): "acquired from 25 people with type 1 diabetes mellitus (T1DM). CGM data was acquired by FreeStyle Libre 2 CGMs".
-- Fit: good. 25 in the paper, 22 in the pool (the MetaboNet release).
+- Fit: good. 25 in the paper, 22 in MetaboNet's Table 1 ("FreeStyle Libre 2: 100%") and in the pool. MetaboNet also
+  says "the HUPA-UCM dataset applied linear interpolation to impute missing values, resulting in nominal 100%
+  coverage". So this row's 937 patient-days include interpolated values that our pipeline counts as real (6 % of the
+  pool's patient-days).
 - [ ] checked by the author
 
 ### 14. Row OhioT1DM  (no label)
@@ -194,9 +209,8 @@ line says otherwise. No paper was read in full. Format and rules: `README.md` in
 **[marling2020ohio]** Marling and Bunescu, KDH workshop 2020. https://ceur-ws.org/Vol-2675/paper11.pdf
 - Carries: the source.
 - Evidence (second-hand, as in `introduction.md` No. 11): the GPFormer abstract calls it "a publicly available dataset including 12 T1D participants". The Marling paper was not opened.
-- Fit: check. The pool has 12 people. "Data use agreement" in the Access column is the author's statement
-  (2026-12-09). The MetaboNet abstract speaks of a "Data Use Agreement (DUA)-restricted subset" but does not name
-  OhioT1DM.
+- Evidence (MetaboNet full text, Table 1): "OhioT1DM [48] 12 Real-world observational ... Medtronic Enlite: 100% 8 weeks ... DUA-restricted". Its reference 48 is this paper.
+- Fit: good for the source, the 12 people and "data use agreement". The Marling paper itself was still not opened.
 - [ ] checked by the author
 
 ### 15. Row ShanghaiT1DM  "China"
@@ -204,7 +218,8 @@ line says otherwise. No paper was read in full. Format and rules: `README.md` in
 **[zhao2023shanghai]** Zhao et al., Scientific Data 2023. https://doi.org/10.1038/s41597-023-01940-7
 - Carries: the source and the label.
 - Evidence (abstract): "acquired on Type 1 (n = 12) and Type 2 (n = 100) diabetic patients in Shanghai, China".
-- Fit: good. 12 people with type 1 diabetes, as in the pool.
+- Fit: good. 12 people with type 1 diabetes, as in the pool and in MetaboNet's Table 1 (its reference 67 is this
+  paper). MetaboNet notes that this dataset "uses a 15-minute sampling interval".
 - [ ] checked by the author
 
 ### 16. Row D1NAMO  (no label)
@@ -222,9 +237,12 @@ line says otherwise. No paper was read in full. Format and rules: `README.md` in
 - L36-37 "people wore a sensor that records every 15 minutes." We infer this from the data (over half of a person's
   grid points are filled, `data/make_rotations.py`). No device paper is cited.
 - L30, L41 and the Access column: "ARISES and ABC4D are proprietary", "OhioT1DM is released under a data use
-  agreement", "the other ... are public". The author's statement (2026-12-09). The licence of each public dataset
-  was not checked here.
-- L44-46 the ethics approval (Project ID 1665). Copied from the old paper. Marked TODO in the text.
+  agreement", "the other ... are public". The author's statement (2026-12-09). MetaboNet's Table 1 agrees where it
+  covers a dataset: OhioT1DM "DUA-restricted"; ReplaceBG, Flair and CTR3 "Public by JAEB DUA"; T1D-UOM, BrisT1D,
+  HUPA-UCM and ShanghaiT1DM "CC BY 4.0". "Public by JAEB DUA" means free to download under Jaeb's terms of use,
+  which ask for an attribution sentence in any publication (seen on public.jaeb.org/dataset/581). The terms of
+  WISDM, CITY, SENCE, RT-CGM, CLVer, SHD and D1NAMO were not checked here.
+- L44-45 the ethics approval (Project ID 1665). Copied from the old paper. Confirmed by the author on 2026-12-09.
 - L71 "A value off that grid is not a sensor reading." Our own reasoning (`data/build_cohorts.py`, step 4).
 
 ## Claims from our own results or code

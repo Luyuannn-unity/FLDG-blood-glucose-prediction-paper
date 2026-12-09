@@ -72,7 +72,7 @@ MET_ACCESS = {"ARISES": "proprietary", "ABC4D": "proprietary", "OhioT1DM": "data
 MET_CITE = {"ReplaceBG": "aleppo2017replacebg", "WISDM": "pratley2020wisdm", "CITY": "laffel2020city",
             "T1D-UOM": "alsuhaymi2025t1duom", "ARISES": "zhu2022arises", "ABC4D": "abc4d_nct",
             "Flair": "bergenstal2021flair", "RT-CGM": "jdrf2008rtcgm,jdrf2009rtcgm", "SENCE": "sence2021cgm",
-            "CLVer": "mcvean2023clver", "SHD": "weinstock2016shd", "CTR3": "anderson2016ctr3",
+            "CLVer": "mcvean2023clver", "SHD": "weinstock2016shd", "CTR3": "jaeb_ctr3",
             "BrisT1D": "james2025brist1dpaper", "HUPA-UCM": "hidalgo2024hupaucm", "OhioT1DM": "marling2020ohio",
             "ShanghaiT1DM": "zhao2023shanghai", "D1NAMO": "dubosson2018d1namo"}
 MET_POOL_NOTE = {"CLVer": "age 7 to 17, new diagnosis, standard care", "SHD": "adults 60 and over",
