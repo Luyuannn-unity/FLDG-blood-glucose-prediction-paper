@@ -15,3 +15,6 @@
 *.vrb
 *.run.xml
 *.bcf
+
+# per-session builds of the new paper (latexmk -jobname=build_<section>)
+fl_cgm/build_*

@@ -1,0 +1,15 @@
+% paper/fl_cgm/sections/abstract.tex : the abstract of the paper. main.tex inputs this file.
+% One session edits one section file. Rules, sources of numbers and citation checks: ../WRITING_GUIDE.md
+% ---------------------------------------------------------------------------
+\begin{abstract}
+Forecasts from continuous glucose monitoring can warn people with type 1 diabetes before glucose goes too high or too
+low. Good models need data from many people, but clinical data stay at the sites that collect them. We trained
+forecasting models by federated learning across three institutions over the internet, with five client cohorts
+(\V{data/client/patients} people) and four further sites that never took part in training (\V{data/new/patients}
+people). At 30 minutes, every federated model was more accurate than each client's own model. The gain was largest
+where data were scarce: error fell by \DA{client_vs_local/30/FedDFvsLocal/ARISES}~mg/dL in a hospital cohort of
+\V{data/ARISES/patients} people. Federated averaging trailed a model trained on all data pooled in one place. Adding
+ensemble distillation on public data closed that gap. At new sites, the shared models helped most at short horizons.
+A seven-day input context helped shared models more than single-site models. Federated learning can give small
+clinics the benefit of large datasets without moving patient data.
+\end{abstract}

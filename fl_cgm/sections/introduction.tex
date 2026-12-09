@@ -1,0 +1,52 @@
+% paper/fl_cgm/sections/introduction.tex : the introduction of the paper. main.tex inputs this file.
+% One session edits one section file. Rules, sources of numbers and citation checks: ../WRITING_GUIDE.md
+% ---------------------------------------------------------------------------
+\section*{Introduction}
+
+Type 1 diabetes affects about 8.4 million people worldwide~\cite{gregory2022t1dindex}. People with the condition take
+insulin for life and must keep their glucose within a narrow range~\cite{battelino2019tir}. Low glucose is an
+immediate danger. High glucose causes damage over years. Continuous glucose monitors (CGM) record a reading every five
+minutes, and their use improves glucose control~\cite{beck2017diamond}. A forecast of the next one or two hours adds
+to this. It can warn of a low or a high before it happens, and it lets an insulin pump act
+early~\cite{vettoretti2020advanced,forlenza2018prolog,bekiari2018ap}.
+
+Deep learning models now make such
+forecasts~\cite{martinsson2020,li2020glunet,sergazinov2023gluformer,zhu2024gpformer}. They learn from recorded CGM, so
+their quality depends on the data behind them. A model pretrained on 1.6 million CGM records forecast accurately for
+groups of people it had not seen~\cite{luo2025cgmlsm}. Data from one person are often too few to train a model, and
+borrowing data from other people helps~\cite{deng2021transfer,debois2021transfer}. How well a model trained on one
+population works on another is less certain. Populations differ in age, treatment and
+sensor~\cite{ghimire2024generalize,zhu2024gpformer}.
+
+Large and varied data are hard to bring together. CGM records are personal health data. Hospitals, trials and device
+makers hold them, and privacy law limits moving them between
+institutions~\cite{rieke2020future,kaissis2020secure}. Public datasets are few, and a widely used benchmark holds 12
+people~\cite{marling2020ohio,sergazinov2024glucobench}. Clinical cohorts are often small too. The three UK cohorts in
+this study hold \V{data/ARISES/patients} to \V{data/ABC4D/patients} people each. A model trained on so few people can
+overfit, and a model trained elsewhere may not suit the local population.
+
+Federated learning (FL) offers a way out~\cite{mcmahan2017fedavg}. Each site trains the model on its own data, and
+only model weights leave the site. FL has trained clinical models across tens of
+hospitals~\cite{dayan2021exam,pati2022fets}. Such deployments are still rare. In a review of 612 FL studies in
+health, only 5.2\% applied FL in real life~\cite{teo2024federated}. Glucose forecasting follows this pattern. Earlier
+federated work treated each person as a client and simulated the
+federation~\cite{piao2023graph,piao2026gluadfl,darpit2025fedglu,defalco2023federated}. Sun et al.\ went further and
+ran a federated glucose model on machines in five cities across three continents~\cite{sun2025multicontinental}. It
+beat models trained on local data alone, in a study with simulated subjects. We build on that work with clinical
+data.
+
+Three questions decide whether FL is useful for a clinic. Does a site that joins get a better model than it can train
+alone? Does the shared model work at a new site that did not join? And how close does FL come to training on all the
+data pooled in one place? Pooling is what privacy rules prevent, but it shows what sharing could achieve. Sites
+differ, and the standard method, federated averaging, loses accuracy when they
+do~\cite{li2020fedprox,karimireddy2020scaffold}. One remedy is distillation at the server, which merges what the site
+models have learned by using unlabelled public data~\cite{lin2020feddf}.
+
+We ran a federation over the internet between three institutions. Five cohorts with \V{data/client/patients} people
+trained together, and four more cohorts with \V{data/new/patients} people served as new sites. Two of the nine,
+ARISES and ABC4D, are clinical cohorts that never left Imperial College London. The others are public datasets placed
+at the partner sites. We compared each site's own model, federated averaging, federated distillation and pooled
+training, and we tested every model on people it had never seen. Every site that joined got a more accurate model,
+and the smallest sites gained the most. Federated averaging fell short of pooled training, and distillation closed
+the gap. At new sites the shared models helped most at short horizons and where the site's own data were scarce.
+Seven days of past readings in place of six hours helped the shared models more than the single-site models.

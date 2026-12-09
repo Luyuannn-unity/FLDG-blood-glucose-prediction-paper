@@ -1,0 +1,44 @@
+% paper/fl_cgm/sections/discussion.tex : the discussion of the paper. main.tex inputs this file.
+% One session edits one section file. Rules, sources of numbers and citation checks: ../WRITING_GUIDE.md
+% ---------------------------------------------------------------------------
+\section*{Discussion}
+
+Federated learning between real institutions gave every client a better forecasting model than it could train alone.
+The gain was small for cohorts with hundreds of people and large for the two cohorts with about a dozen. This is the
+setting that matters most in practice. A single clinic rarely has data from hundreds of people with CGM, and a model
+trained on a few dozen overfits within a few rounds. The federation also beat the best model trained on any single
+large public cohort, so the benefit came from training together, not only from borrowing a bigger dataset.
+
+Plain federated averaging fell short of pooled training by about a quarter of a mg/dL. Distillation at the server
+removed that gap. FedDF matched centralised training on the clients and slightly beat it on new sites. FedDF needs a
+pool of unlabelled data at the server. Public CGM datasets can fill this role, and the same public data added to
+pooled training gave CL only a small gain. FedDF did not help the smallest public client, T1D-UOM, which suggests
+that the distilled model leans towards the large cohorts. The price of distillation is compute at the server, about
+twice the cost of a FedAvg run in our setup.
+
+New sites gained most when their own data were scarce. ABC4D, with \V{data/ABC4D/patients} people, gained more than a
+mg/dL at every horizon without any training on its data. The large public cohorts gained only at 30 minutes. At two
+hours their own models were better, most clearly for young children in SENCE. A shared model learns the average
+glucose dynamics of its clients. Long-range dynamics depend more on the local population, its age and its treatment.
+A site with enough data of its own should therefore compare a shared model with a local one before relying on it for
+long horizons. Finetuning on a few validation patients could not show a gain at ABC4D. A site needs enough data to
+check that finetuning helps.
+
+Seven days of context helped all models, and it helped the shared models most. A model with a longer input has more
+to learn, and more data lets it learn it. This suggests that richer inputs will widen the benefit of federation.
+
+The study has limits. Four of the five client cohorts are public datasets, hosted at the partner sites to mimic
+separate institutions. Only ARISES and ABC4D are private hospital data. The two small clients have
+\V{data/T1D-UOM/patients} and \V{data/ARISES/patients} people, so each rotation tested two or three people. We pooled
+the five rotations so that every person was tested once, and our confidence intervals resample both rotations and
+people. Every model trained for at most 50 rounds. \V{conv/shared/at50} of \V{conv/shared/n} federated and centralised
+runs reached their best validation score in the last round, so some models could have improved further. We report
+RMSE only. We did not study alarms for low glucose or clinical outcomes. We did not add formal privacy guarantees such
+as differential privacy or secure aggregation. Model weights can leak information about the data, and a clinical
+deployment should add such protection.
+
+Running FL between real institutions also taught practical lessons. Sites differ in hardware, schedulers and network
+rules. One site's GPU ran out of memory when another job shared it, and runs stopped until the site freed the GPU.
+Network errors between a site and the server happened several times. A system that lets sites pull work, retry and
+resume is needed for runs that last days. \todo{Decide how much of the deployment experience goes here or in the
+Supplement.}

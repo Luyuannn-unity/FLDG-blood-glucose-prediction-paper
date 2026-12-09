@@ -1,0 +1,774 @@
+% ============================================================================
+%  References for: Federated + Meta-Learned Blood-Glucose Forecasting
+%  NOTE: verified 2026-06-12 against Crossref/arXiv/DBLP (DOIs added where found),
+%        re-verified in full 2026-09-09 (reviews/refcheck_2026-09-09_full.md).
+%        Entries with "and others" now list the first six authors, which is what
+%        plos2015.bst prints before "et al."
+% ============================================================================
+
+% ---- Clinical / diabetes background -----------------------------------------
+@misc{idf2021,
+  title        = {{IDF Diabetes Atlas}},
+  author       = {{International Diabetes Federation}},
+  edition      = {10th},
+  year         = {2021},
+  publisher    = {International Diabetes Federation},
+  address      = {Brussels, Belgium},
+  url          = {https://diabetesatlas.org}
+}
+
+@article{gregory2022t1dindex,
+  title   = {Global incidence, prevalence, and mortality of type 1 diabetes in
+             2021 with projection to 2040: a modelling study},
+  author  = {Gregory, Gabriel A. and Robinson, Thomas I. G. and Linklater, Sarah E. and
+             Wang, Fei and Colagiuri, Stephen and de Beaufort, Carine and
+             Donaghue, Kim C. and Magliano, Dianna J. and Maniam, Jayanthi and
+             Orchard, Trevor J. and Rai, Priyanka and Ogle, Graham D.},
+  journal = {The Lancet Diabetes \& Endocrinology},
+  volume  = {10},
+  number  = {10},
+  pages   = {741--760},
+  year    = {2022},
+  doi     = {10.1016/S2213-8587(22)00218-2}
+}
+
+@article{battelino2019tir,
+  title    = {Clinical Targets for Continuous Glucose Monitoring Data Interpretation:
+              Recommendations From the International Consensus on Time in Range},
+  author   = {Battelino, Tadej and Danne, Thomas and Bergenstal, Richard M. and Amiel, Stephanie A. and
+              Beck, Roy and Biester, Torben and others},
+  journal  = {Diabetes Care},
+  volume   = {42},
+  number   = {8},
+  pages    = {1593--1603},
+  year     = {2019},
+  doi      = {10.2337/dci19-0028}
+}
+
+@article{vettoretti2020advanced,
+  title   = {Advanced Diabetes Management Using Artificial Intelligence and
+             Continuous Glucose Monitoring Sensors},
+  author  = {Vettoretti, Martina and Cappon, Giacomo and Facchinetti, Andrea and
+             Sparacino, Giovanni},
+  journal = {Sensors},
+  volume  = {20},
+  number  = {14},
+  pages   = {3870},
+  year    = {2020},
+  doi     = {10.3390/s20143870}
+}
+
+@article{bekiari2018ap,
+  title    = {Artificial pancreas treatment for outpatients with type 1 diabetes:
+              systematic review and meta-analysis},
+  author   = {Bekiari, Eleni and Kitsios, Konstantinos and Thabit, Hood and
+              Tauschmann, Martin and Athanasiadou, Eleni and Karagiannis, Thomas and
+              Haidich, Anna-Bettina and Hovorka, Roman and Tsapas, Apostolos},
+  journal  = {BMJ},
+  volume   = {361},
+  pages    = {k1310},
+  year     = {2018},
+  doi      = {10.1136/bmj.k1310}
+}
+
+@article{clarke1987,
+  title    = {Evaluating Clinical Accuracy of Systems for Self-Monitoring of Blood Glucose},
+  author   = {Clarke, William L. and Cox, Daniel and Gonder-Frederick, Linda A. and
+              Carter, William and Pohl, Stephen L.},
+  journal  = {Diabetes Care},
+  volume   = {10},
+  number   = {5},
+  pages    = {622--628},
+  year     = {1987},
+  doi      = {10.2337/diacare.10.5.622}
+}
+
+% ---- Glucose prediction models ----------------------------------------------
+@article{martinsson2020,
+  title    = {Blood Glucose Prediction with Variance Estimation Using Recurrent Neural Networks},
+  author   = {Martinsson, John and Schliep, Alexander and Eliasson, Bj{\"o}rn and Mogren, Olof},
+  journal  = {Journal of Healthcare Informatics Research},
+  volume   = {4},
+  pages    = {1--18},
+  year     = {2020},
+  doi      = {10.1007/s41666-019-00059-y},
+  number   = {1}
+}
+
+@inproceedings{marling2020ohio,
+  title     = {The {OhioT1DM} Dataset for Blood Glucose Level Prediction: Update 2020},
+  author    = {Marling, Cindy and Bunescu, Razvan},
+  booktitle = {Proc. 5th Int. Workshop on Knowledge Discovery in Healthcare Data
+               (KDH@ECAI), CEUR-WS},
+  volume    = {2675},
+  pages     = {71--74},
+  year      = {2020},
+  url       = {https://ceur-ws.org/Vol-2675/paper11.pdf}
+}
+
+@inproceedings{sergazinov2023gluformer,
+  title     = {Gluformer: Transformer-Based Personalized Glucose Forecasting with
+               Uncertainty Quantification},
+  author    = {Sergazinov, Renat and Armandpour, Mohammadreza and Gaynanova, Irina},
+  booktitle = {Proc. IEEE Int. Conf. on Acoustics, Speech and Signal Processing (ICASSP)},
+  pages     = {1--5},
+  year      = {2023},
+  doi       = {10.1109/ICASSP49357.2023.10096419}
+}
+
+@inproceedings{sergazinov2024glucobench,
+  title     = {{GlucoBench}: Curated List of Continuous Glucose Monitoring Datasets
+               with Prediction Benchmarks},
+  author    = {Sergazinov, Renat and Chun, Elizabeth and Rogovchenko, Valeriya and
+               Fernandes, Nathaniel J. and Kasman, Nicholas and Gaynanova, Irina},
+  booktitle = {International Conference on Learning Representations (ICLR)},
+  year      = {2024},
+  url       = {https://openreview.net/forum?id=cUSNs8nGaV}
+}
+
+@article{ghimire2024generalize,
+  title   = {Deep learning for blood glucose level prediction: How well do models
+             generalize across different data sets?},
+  author  = {Ghimire, Sarala and Celik, Turgay and Gerdes, Martin and Omlin, Christian W.},
+  journal = {PLOS ONE},
+  volume  = {19},
+  number  = {9},
+  pages   = {e0310801},
+  year    = {2024},
+  doi     = {10.1371/journal.pone.0310801}
+}
+
+@misc{farahmand2025glumind,
+  title        = {{GluMind}: Multimodal Parallel Attention and Knowledge Retention
+                  for Robust Cross-Population Blood Glucose Forecasting},
+  author       = {Farahmand, Ebrahim and Azghan, Reza Rahimi and
+                  Taheri Chatrudi, Nooshin and Ansu-Baidoo, Velarie Yaa and
+                  Kim, Eric and Gudur, Gautham Krishna and Malu, Mohit and
+                  Krueger, Owen and Thomaz, Edison and Pedrielli, Giulia and
+                  Turaga, Pavan and Ghasemzadeh, Hassan},
+  howpublished = {arXiv preprint arXiv:2509.18457},
+  year         = {2025}
+}
+
+@inproceedings{vaswani2017attention,
+  title     = {Attention Is All You Need},
+  author    = {Vaswani, Ashish and Shazeer, Noam and Parmar, Niki and Uszkoreit, Jakob and
+               Jones, Llion and Gomez, Aidan N. and Kaiser, {\L}ukasz and Polosukhin, Illia},
+  booktitle = {Advances in Neural Information Processing Systems (NeurIPS)},
+  year      = {2017},
+  volume    = {30}
+}
+
+@inproceedings{zhou2021informer,
+  title     = {Informer: Beyond Efficient Transformer for Long Sequence Time-Series Forecasting},
+  author    = {Zhou, Haoyi and Zhang, Shanghang and Peng, Jieqi and Zhang, Shuai and Li, Jianxin and
+               Xiong, Hui and Zhang, Wancai},
+  booktitle = {Proc. AAAI Conference on Artificial Intelligence},
+  year      = {2021},
+  doi       = {10.1609/aaai.v35i12.17325},
+  volume    = {35},
+  number    = {12},
+  pages     = {11106--11115}
+}
+
+@inproceedings{wu2021autoformer,
+  title     = {Autoformer: Decomposition Transformers with Auto-Correlation for
+               Long-Term Series Forecasting},
+  author    = {Wu, Haixu and Xu, Jiehui and Wang, Jianmin and Long, Mingsheng},
+  booktitle = {Advances in Neural Information Processing Systems (NeurIPS)},
+  year      = {2021},
+  volume    = {34},
+  pages     = {22419--22430}
+}
+
+% ---- Federated learning: core -----------------------------------------------
+@inproceedings{mcmahan2017fedavg,
+  title     = {Communication-Efficient Learning of Deep Networks from Decentralized Data},
+  author    = {McMahan, Brendan and Moore, Eider and Ramage, Daniel and
+               Hampson, Seth and Ag{\"u}era y Arcas, Blaise},
+  booktitle = {Proc. Int. Conf. on Artificial Intelligence and Statistics (AISTATS)},
+  year      = {2017},
+  volume    = {54},
+  pages     = {1273--1282}
+}
+
+@inproceedings{li2020fedprox,
+  title     = {Federated Optimization in Heterogeneous Networks},
+  author    = {Li, Tian and Sahu, Anit Kumar and Zaheer, Manzil and
+               Sanjabi, Maziar and Talwalkar, Ameet and Smith, Virginia},
+  booktitle = {Proc. Machine Learning and Systems (MLSys)},
+  year      = {2020}
+}
+
+@inproceedings{karimireddy2020scaffold,
+  title     = {{SCAFFOLD}: Stochastic Controlled Averaging for Federated Learning},
+  author    = {Karimireddy, Sai Praneeth and Kale, Satyen and Mohri, Mehryar and
+               Reddi, Sashank J. and Stich, Sebastian U. and Suresh, Ananda Theertha},
+  booktitle = {Proc. Int. Conf. on Machine Learning (ICML)},
+  year      = {2020},
+  volume    = {119},
+  pages     = {5132--5143}
+}
+
+% ---- Federated learning in healthcare ---------------------------------------
+@article{rieke2020future,
+  title   = {The future of digital health with federated learning},
+  author  = {Rieke, Nicola and Hancox, Jonny and Li, Wenqi and Milletar{\`i}, Fausto and
+             Roth, Holger R. and Albarqouni, Shadi and others},
+  journal = {npj Digital Medicine},
+  volume  = {3},
+  number  = {1},
+  pages   = {119},
+  year    = {2020},
+  doi     = {10.1038/s41746-020-00323-1}
+}
+
+@article{sheller2020federated,
+  title   = {Federated learning in medicine: facilitating multi-institutional
+             collaborations without sharing patient data},
+  author  = {Sheller, Micah J. and Edwards, Brandon and Reina, G. Anthony and Martin, Jason and
+             Pati, Sarthak and Kotrotsou, Aikaterini and Milchenko, Mikhail and Xu, Weilin and
+             Marcus, Daniel and Colen, Rivka R. and Bakas, Spyridon},
+  journal = {Scientific Reports},
+  volume  = {10},
+  number  = {1},
+  pages   = {12598},
+  year    = {2020},
+  doi     = {10.1038/s41598-020-69250-1}
+}
+
+@article{kaissis2020secure,
+  title   = {Secure, privacy-preserving and federated machine learning in medical imaging},
+  author  = {Kaissis, Georgios A. and Makowski, Marcus R. and Rueckert, Daniel and
+             Braren, Rickmer F.},
+  journal = {Nature Machine Intelligence},
+  volume  = {2},
+  number  = {6},
+  pages   = {305--311},
+  year    = {2020},
+  doi     = {10.1038/s42256-020-0186-1}
+}
+
+% ---- Domain generalization & personalization in FL --------------------------
+@inproceedings{li2018mldg,
+  title     = {Learning to Generalize: Meta-Learning for Domain Generalization},
+  author    = {Li, Da and Yang, Yongxin and Song, Yi-Zhe and Hospedales, Timothy M.},
+  booktitle = {Proc. AAAI Conference on Artificial Intelligence},
+  year      = {2018},
+  volume    = {32},
+  number    = {1},
+  pages     = {3490--3497},
+  doi       = {10.1609/aaai.v32i1.11596}
+}
+
+@inproceedings{liu2021feddg,
+  title     = {FedDG: Federated Domain Generalization on Medical Image Segmentation
+               via Episodic Learning in Continuous Frequency Space},
+  author    = {Liu, Quande and Chen, Cheng and Qin, Jing and Dou, Qi and Heng, Pheng-Ann},
+  booktitle = {Proc. IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)},
+  year      = {2021},
+  pages     = {1013--1023},
+  doi       = {10.1109/CVPR46437.2021.00107}
+}
+
+@article{deng2020apfl,
+  title   = {Adaptive Personalized Federated Learning},
+  author  = {Deng, Yuyang and Kamani, Mohammad Mahdi and Mahdavi, Mehrdad},
+  journal = {arXiv preprint arXiv:2003.13461},
+  year    = {2020}
+}
+
+@inproceedings{li2021ditto,
+  title     = {Ditto: Fair and Robust Federated Learning Through Personalization},
+  author    = {Li, Tian and Hu, Shengyuan and Beirami, Ahmad and Smith, Virginia},
+  booktitle = {Proc. Int. Conf. on Machine Learning (ICML)},
+  year      = {2021},
+  volume    = {139},
+  pages     = {6357--6368}
+}
+
+@inproceedings{li2021moon,
+  title     = {Model-Contrastive Federated Learning},
+  author    = {Li, Qinbin and He, Bingsheng and Song, Dawn},
+  booktitle = {Proc. IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)},
+  year      = {2021}
+}
+
+@inproceedings{fallah2020perfedavg,
+  title     = {Personalized Federated Learning with Theoretical Guarantees:
+               A Model-Agnostic Meta-Learning Approach},
+  author    = {Fallah, Alireza and Mokhtari, Aryan and Ozdaglar, Asuman},
+  booktitle = {Advances in Neural Information Processing Systems (NeurIPS)},
+  year      = {2020}
+}
+
+@article{chen2018fedmeta,
+  title   = {Federated Meta-Learning with Fast Convergence and Efficient Communication},
+  author  = {Chen, Fei and Luo, Mi and Dong, Zhenhua and Li, Zhenguo and He, Xiuqiang},
+  journal = {arXiv preprint arXiv:1802.07876},
+  year    = {2018}
+}
+
+@article{li2025fedDGsurvey,
+  title   = {Federated Domain Generalization: A Survey},
+  author  = {Li, Ying and Wang, Xingwei and Zeng, Rongfei and Donta, Praveen Kumar and
+             Murturi, Ilir and Huang, Min and Dustdar, Schahram},
+  journal = {Proceedings of the IEEE},
+  volume  = {113},
+  pages   = {370--410},
+  year    = {2025},
+  doi     = {10.1109/JPROC.2025.3596173},
+  number  = {4}
+}
+
+@article{fedcl2023,
+  title   = {{FedCL}: Federated contrastive learning for multi-center medical image classification},
+  author  = {Liu, Zhenbing and Wu, Fengfeng and Wang, Yumeng and Yang, Mengyu and Pan, Xipeng},
+  journal = {Pattern Recognition},
+  volume  = {143},
+  pages   = {109739},
+  year    = {2023},
+  doi     = {10.1016/j.patcog.2023.109739}
+}
+
+@article{flda2023,
+  title   = {Federated multi-source domain adversarial adaptation framework for
+             machinery fault diagnosis with data privacy},
+  author  = {Zhao, Ke and Hu, Junchen and Shao, Haidong and Hu, Jiabei},
+  journal = {Reliability Engineering and System Safety},
+  volume  = {236},
+  pages   = {109246},
+  year    = {2023},
+  doi     = {10.1016/j.ress.2023.109246}
+}
+
+@article{fedadv2022,
+  title   = {Federated adversarial domain generalization network: A novel machinery
+             fault diagnosis method with data privacy},
+  author  = {Wang, Rui and Huang, Weiguo and Shi, Mingkuan and Wang, Jun and
+             Shen, Changqing and Zhu, Zhongkui},
+  journal = {Knowledge-Based Systems},
+  volume  = {256},
+  pages   = {109880},
+  year    = {2022},
+  doi     = {10.1016/j.knosys.2022.109880}
+}
+
+% ---- DG (non-federated) background ------------------------------------------
+@article{zhou2022dgsurvey,
+  title   = {Domain Generalization: A Survey},
+  author  = {Zhou, Kaiyang and Liu, Ziwei and Qiao, Yu and Xiang, Tao and Loy, Chen Change},
+  journal = {IEEE Transactions on Pattern Analysis and Machine Intelligence},
+  volume  = {45},
+  number  = {4},
+  pages   = {4396--4415},
+  year    = {2023},
+  doi     = {10.1109/TPAMI.2022.3195549}
+}
+
+% ── Datasets ────────────────────────────────────────────────────────────────
+@article{hidalgo2024hupaucm,
+  title   = {{HUPA-UCM} diabetes dataset},
+  author  = {Hidalgo, J. Ignacio and Alvarado, Jorge and Botella, Marta and Aramendi, Aranzazu and Velasco, J. Manuel and Garnica, Oscar},
+  journal = {Data in Brief},
+  volume  = {55},
+  pages   = {110559},
+  year    = {2024},
+  doi     = {10.1016/j.dib.2024.110559}
+}
+
+@article{alsuhaymi2025t1duom,
+  title   = {A longitudinal multimodal dataset of type 1 diabetes},
+  author  = {Alsuhaymi, Ashwaq and Bilal, Ahmad and Gasca Garc{\'i}a, Daniel and Kongdee, Rujiravee and
+             Lubasinski, Nicole and Thabit, Hood and Nutter, Paul W. and Harper, Simon},
+  journal = {Scientific Data},
+  volume  = {12},
+  number  = {1},
+  pages   = {1379},
+  year    = {2025},
+  doi     = {10.1038/s41597-025-05695-1}
+}
+
+@article{wolff2026metabonet,
+  title        = {{MetaboNet}: The Largest Publicly Available Consolidated Dataset for Type 1 Diabetes Management},
+  author       = {Wolff, Miriam K. and Calhoun, Peter and Aiello, Eleonora Maria and Qin, Yao and Royston, Sam F.},
+  year         = {2026},
+  eprint       = {2601.11505},
+  archivePrefix = {arXiv},
+  primaryClass = {cs.LG},
+  journal      = {Journal of Diabetes Science and Technology},
+  doi          = {10.1177/19322968261441637},
+  note         = {Online ahead of print. Preprint arXiv:2601.11505}
+}
+
+@article{aleppo2017replacebg,
+  title   = {{REPLACE-BG}: A Randomized Trial Comparing Continuous Glucose
+             Monitoring With and Without Routine Blood Glucose Monitoring in
+             Adults With Well-Controlled Type 1 Diabetes},
+  author  = {Aleppo, Grazia and Ruedy, Katrina J. and Riddlesworth, Tonya D. and
+             Kruger, Davida F. and Peters, Anne L. and Hirsch, Irl and
+             Bergenstal, Richard M. and Toschi, Elena and Ahmann, Andrew J. and
+             Shah, Viral N. and Rickels, Michael R. and Bode, Bruce W. and
+             Philis-Tsimikas, Athena and Pop-Busui, Rodica and Rodriguez, Henry and
+             Eyth, Emily and Bhargava, Anuj and Kollman, Craig and Beck, Roy W.},
+  journal = {Diabetes Care},
+  volume  = {40},
+  number  = {4},
+  pages   = {538--545},
+  year    = {2017},
+  doi     = {10.2337/dc16-2482}
+}
+
+@misc{james2025brist1d,
+  title        = {{BrisT1D-Open} Dataset},
+  author       = {James, Sam Gordon and Armstrong, Miranda and O'Kane, Aisling and Emerson, Harry and
+               Abdallah, Zahraa},
+  year         = {2025},
+  publisher    = {University of Bristol},
+  doi          = {10.5523/bris.33z5jc8fa6tob21ptrugzqog08}
+}
+
+@article{james2025brist1dpaper,
+  title   = {{BrisT1D} Dataset: Young Adults with Type 1 Diabetes in the {UK}
+             using Smartwatches},
+  author  = {James, Sam Gordon and Armstrong, Miranda Elaine Glynis and
+             O'Kane, Aisling Ann and Emerson, Harry and Abdallah, Zahraa S.},
+  journal = {arXiv preprint arXiv:2507.17757},
+  year    = {2025},
+  eprint  = {2507.17757},
+  archivePrefix = {arXiv}
+}
+
+@misc{kaggle2024brist1d,
+  title        = {{BrisT1D} Blood Glucose Prediction Competition},
+  author       = {James, Sam Gordon and Armstrong, Miranda Elaine Glynis and O'Kane, Aisling Ann and
+                  Emerson, Harry and Abdallah, Zahraa S.},
+  year         = {2024},
+  howpublished = {\url{https://www.kaggle.com/competitions/brist1d}},
+  note         = {Kaggle community competition, 18 Sep to 29 Nov 2024. Target: blood glucose one hour ahead, in mmol/L. Accessed 2026-09-09}
+}
+
+@article{bergenstal2021flair,
+  title   = {A comparison of two hybrid closed-loop systems in adolescents and
+             young adults with type 1 diabetes ({FLAIR}): a multicentre,
+             randomised, crossover trial},
+  author  = {Bergenstal, Richard M. and Nimri, Revital and Beck, Roy W. and Criego, Amy and
+             Laffel, Lori and Schatz, Desmond and others},
+  journal = {The Lancet},
+  volume  = {397},
+  number  = {10270},
+  pages   = {208--219},
+  year    = {2021},
+  doi     = {10.1016/S0140-6736(20)32514-9}
+}
+
+% ---- Prior domain-generalisation / zero-shot work on ReplaceBG --------------
+@article{zhu2024gpformer,
+  title   = {Multi-Horizon Glucose Prediction Across Populations With Deep
+             Domain Generalization},
+  author  = {Zhu, Taiyu and Afentakis, Ioannis and Li, Kezhi and Armiger, Ryan and
+             Hill, Neil and Oliver, Nick and Georgiou, Pantelis},
+  journal = {IEEE Journal of Biomedical and Health Informatics},
+  year    = {2025},
+  doi     = {10.1109/JBHI.2024.3428921},
+  volume  = {29},
+  number  = {8},
+  pages   = {5424--5437}
+}
+
+@article{zhu2026glullm,
+  title   = {Empowering digital health management with on-device large language
+             models for glucose prediction: a model development and validation study},
+  author  = {Zhu, Taiyu and Howson, Joanna and Nevado-Holgado, Alejo},
+  journal = {EBioMedicine},
+  volume  = {129},
+  pages   = {106343},
+  year    = {2026},
+  doi     = {10.1016/j.ebiom.2026.106343}
+}
+
+@article{jeffries2026metabonetbench,
+  title   = {{MetaboNet-Bench}: A Multi-modal Benchmark for Glucose Forecasting
+             in Type 1 Diabetes},
+  author  = {Jeffries, Nathaniel and Wolff, Miriam K. and Royston, Sam and
+             Healey, Elizabeth and Mayer, Caleb and Klonoff, David and
+             Snyder, Michael and Wang, Tao},
+  journal = {arXiv preprint arXiv:2606.18640},
+  year    = {2026},
+  eprint  = {2606.18640},
+  archivePrefix = {arXiv}
+}
+
+@article{jaloli2023cnnlstm,
+  title   = {Long-Term Prediction of Blood Glucose Levels in Type 1 Diabetes
+             Using a {CNN-LSTM}-Based Deep Neural Network},
+  author  = {Jaloli, Mehrad and Cescon, Marzia},
+  journal = {Journal of Diabetes Science and Technology},
+  volume  = {17},
+  number  = {6},
+  pages   = {1590--1601},
+  year    = {2023},
+  doi     = {10.1177/19322968221092785}
+}
+
+@article{fang2026mthyponet,
+  title   = {Glucose forecasting and hypoglycemia forewarning in type 1 and
+             type 2 diabetes using deep learning},
+  author  = {Fang, Siyi and Zhang, Haowei and Hu, Die and Yu, Xuefeng and Liu, Zhelong and
+             Ma, Delin and others},
+  journal = {iScience},
+  volume  = {29},
+  number  = {4},
+  pages   = {115294},
+  year    = {2026},
+  doi     = {10.1016/j.isci.2026.115294}
+}
+
+
+@misc{jaeb_flair,
+  title        = {{FLAIR} --- Fuzzy Logic Automated Insulin Regulation: A Crossover
+                  Study Comparing Two Automated Insulin Delivery System Algorithms
+                  ({PID} vs.\ {PID} + Fuzzy Logic) in Individuals with Type 1 Diabetes},
+  author       = {{JAEB Center for Health Research}},
+  howpublished = {\url{https://public.jaeb.org/dataset/566}},
+  note         = {Accessed 2026-01-12}
+}
+
+% ---- ABC4D and ARISES cohort sources ---------------------------------------
+@misc{abc4d_nct,
+  title        = {Advanced Bolus Calculator for Type 1 Diabetes ({ABC4D})},
+  author       = {{Imperial College London}},
+  howpublished = {ClinicalTrials.gov identifier NCT02053051},
+  year         = {2014},
+  url          = {https://clinicaltrials.gov/study/NCT02053051}
+}
+
+@article{zhu2023glugan,
+  title   = {{GluGAN}: Generating Personalized Glucose Time Series Using
+             Generative Adversarial Networks},
+  author  = {Zhu, Taiyu and Li, Kezhi and Herrero, Pau and Georgiou, Pantelis},
+  journal = {IEEE Journal of Biomedical and Health Informatics},
+  volume  = {27},
+  number  = {10},
+  pages   = {5122--5133},
+  year    = {2023},
+  doi     = {10.1109/JBHI.2023.3271615}
+}
+
+@article{zhu2022arises,
+  title   = {Enhancing self-management in type 1 diabetes with wearables and
+             deep learning},
+  author  = {Zhu, Taiyu and Uduku, Chukwuma and Li, Kezhi and Herrero, Pau and
+             Oliver, Nick and Georgiou, Pantelis},
+  journal = {npj Digital Medicine},
+  volume  = {5},
+  number  = {1},
+  pages   = {78},
+  year    = {2022},
+  doi     = {10.1038/s41746-022-00626-5},
+  note    = {ARISES cohort; trial NCT03643692}
+}
+
+% ---- External benchmark papers on our cohorts (Discussion comparison) --------
+@misc{lu2026glucofmbench,
+  title        = {{GlucoFM-Bench}: Benchmarking Time-Series Foundation Models for
+                  Blood Glucose Forecasting},
+  author       = {Lu, Baiying and Liang, Zhaohui and Pontius, Ryan and
+                  Tang, Shengpu and Prioleau, Temiloluwa},
+  year         = {2026},
+  eprint       = {2606.06881},
+  archivePrefix = {arXiv},
+  primaryClass = {cs.LG}
+}
+
+@article{zhu2023fcnn,
+  title   = {Personalized Blood Glucose Prediction for Type 1 Diabetes Using
+             Evidential Deep Learning and Meta-Learning},
+  author  = {Zhu, Taiyu and Li, Kezhi and Herrero, Pau and Georgiou, Pantelis},
+  journal = {IEEE Transactions on Biomedical Engineering},
+  volume  = {70},
+  number  = {1},
+  pages   = {193--204},
+  year    = {2023},
+  doi     = {10.1109/TBME.2022.3187703}
+}
+
+@misc{tan2026uncertainty,
+  title        = {Uncertainty quantification in neural network-based glucose
+                  prediction for diabetes},
+  author       = {Tan, Hai Siong and McBeth, Rafe},
+  year         = {2026},
+  eprint       = {2603.04955},
+  archivePrefix = {arXiv},
+  primaryClass = {cs.LG}
+}
+
+@inproceedings{pansheriya2026aegis,
+  title     = {{AEGIS}: {AI}-Driven Glucose Prediction and Personalized Insulin Dosing},
+  author    = {Pansheriya, Yash Kishorbhai and Asadinia, Marjan},
+  booktitle = {2026 IEEE 16th Annual Computing and Communication Workshop and
+               Conference (CCWC)},
+  year      = {2026},
+  doi       = {10.1109/CCWC67433.2026.11393699},
+  pages     = {1314--1321},
+  address   = {Las Vegas, NV, USA}
+}
+
+@article{manchanda2025lstm,
+  title   = {Data-Efficiency with Comparable Accuracy: Personalized {LSTM} Neural
+             Network Training for Blood Glucose Prediction in Type 1 Diabetes
+             Management},
+  author  = {Manchanda, Esha and Zeng, Jialiu and Lo, Chih Hung},
+  journal = {Diabetology},
+  volume  = {6},
+  number  = {10},
+  pages   = {115},
+  year    = {2025},
+  doi     = {10.3390/diabetology6100115}
+}
+
+@article{kolev2026benchmark,
+  title   = {A Comprehensive Benchmark of Machine Learning Methods for Blood
+             Glucose Prediction in Type 1 Diabetes: A Multi-Dataset Evaluation},
+  author  = {Kolev, Mikhail and Naskinova, Irina and Milev, Mariyan and
+             Stoilova, Stanislava and Nikolova, Iveta},
+  journal = {Applied Sciences},
+  volume  = {16},
+  number  = {8},
+  pages   = {3928},
+  year    = {2026},
+  doi     = {10.3390/app16083928}
+}
+
+@article{garg2022dexcomg7,
+  author  = {Garg, Satish K. and Kipnes, Mark and Castorino, Kristin and
+             Bailey, Timothy S. and Akturk, Halis Kaan and Welsh, John B. and
+             Christiansen, Mark P. and Balo, Andrew K. and Brown, Sue A. and
+             Reid, Jennifer L. and Beck, Stayce E.},
+  title   = {Accuracy and Safety of {Dexcom G7} Continuous Glucose Monitoring
+             in Adults with Diabetes},
+  journal = {Diabetes Technology \& Therapeutics},
+  volume  = {24},
+  number  = {6},
+  pages   = {373--380},
+  year    = {2022},
+  doi     = {10.1089/dia.2022.0011}
+}
+
+@article{alva2023libre3,
+  author  = {Alva, Shridhara and Brazg, Ronald and Castorino, Kristin and
+             Kipnes, Mark and Liljenquist, David R. and Liu, Hanqing},
+  title   = {Accuracy of the Third Generation of a 14-Day Continuous Glucose
+             Monitoring System},
+  journal = {Diabetes Therapy},
+  volume  = {14},
+  number  = {4},
+  pages   = {767--776},
+  year    = {2023},
+  doi     = {10.1007/s13300-023-01385-6}
+}
+
+% ===========================================================================
+% Federated glucose / FL-deployment references (added iter10, 2026-08-13).
+% Metadata verified against live arXiv / PubMed / OpenAlex records.
+% ===========================================================================
+
+% The nearest prior work to our deployment claim: a genuinely distributed
+% federated glucose run, but on in-silico UVA/Padova data.
+% Published version confirmed on IEEE Xplore by the author.
+% Preprint: arXiv:2410.17933.
+@inproceedings{sun2025multicontinental,
+  title     = {Multi-Continental Healthcare Modelling Using Blockchain-Enabled Federated Learning},
+  author    = {Sun, Rui and Wang, Zhipeng and Zhang, Hengrui and Jiang, Ming and
+               Wen, Yizhe and Sun, Jiahao and Liu, Erwu and Li, Kezhi},
+  booktitle = {2025 IEEE Global Blockchain Conference (GBC)},
+  address   = {Shanghai, China},
+  pages     = {1--8},
+  year      = {2025},
+  doi       = {10.1109/GBC60041.2025.11134459}
+}
+
+% "Ken Li" is Kezhi Li's English name --- same person as in the other two
+% entries. Kept as printed on this paper; do not "correct" it to Kezhi.
+@misc{piao2023graph,
+  title        = {Blood Glucose Level Prediction: A Graph-based Explainable Method with Federated Learning},
+  author       = {Piao, Chengzhe and Li, Ken},
+  year         = {2023},
+  eprint       = {2312.12541},
+  archivePrefix = {arXiv},
+  primaryClass = {cs.LG},
+  url          = {https://arxiv.org/abs/2312.12541}
+}
+
+% Issue date is 2026 Feb; the 2025 in the DOI is the early-access year.
+@article{piao2026gluadfl,
+  title   = {Privacy Preserved Blood Glucose Level Cross-Prediction: An Asynchronous
+             Decentralized Federated Learning Approach},
+  author  = {Piao, Chengzhe and Zhu, Taiyu and Wang, Yu and Baldeweg, Stephanie E. and
+             Taylor, Paul and Georgiou, Pantelis and Sun, Jiahao and Wang, Jun and Li, Kezhi},
+  journal = {IEEE Journal of Biomedical and Health Informatics},
+  volume  = {30},
+  number  = {2},
+  pages   = {839--852},
+  year    = {2026},
+  doi     = {10.1109/JBHI.2025.3573954},
+  pmid    = {40811294}
+}
+
+% NOTE (author): publisher metadata renders the first author as "Dave Darpit"
+% (given/family swapped); the arXiv form is used here. Check before submitting.
+% First author is recorded by the journal with family name "Darpit" (the arXiv
+% preprint has "Darpit Dave"); reproduced here as the journal prints it.
+% An erratum exists but concerns an omitted panel in Fig 9 only, not the method.
+@article{darpit2025fedglu,
+  title   = {A personalized federated learning-based glucose prediction algorithm for
+             high-risk glycemic excursion regions in type 1 diabetes},
+  author  = {Darpit, Dave and Vyas, Kathan and Jayagopal, Jagadish Kumaran and
+             Garcia, Alfredo and Erraguntla, Madhav and Lawley, Mark},
+  journal = {Scientific Reports},
+  volume  = {15},
+  number  = {1},
+  pages   = {38376},
+  year    = {2025},
+  doi     = {10.1038/s41598-025-22316-4},
+  pmid    = {41184401},
+  note    = {Erratum in: Sci Rep. 2026;16(1):5742. doi:10.1038/s41598-026-36109-w}
+}
+
+@article{defalco2023federated,
+  title   = {A Federated Learning-Inspired Evolutionary Algorithm: Application to Glucose Prediction},
+  author  = {De Falco, Ivanoe and Della Cioppa, Antonio and Koutny, Tomas and Ubl, Martin and
+             Krcma, Michal and Scafuri, Umberto and Tarantino, Ernesto},
+  journal = {Sensors},
+  volume  = {23},
+  number  = {6},
+  pages   = {2957},
+  year    = {2023},
+  doi     = {10.3390/s23062957}
+}
+
+@article{teo2024federated,
+  title   = {Federated machine learning in healthcare: A systematic review on clinical
+             applications and technical architecture},
+  author  = {Teo, Zhen Ling and Jin, Liyuan and Liu, Nan and Li, Siqi and Miao, Di and Zhang, Xiaoman and
+             Ng, Wei Yan and Tan, Ting Fang and Lee, Deborah Meixuan and Chua, Kai Jie and
+             Heng, John and Liu, Yong and Goh, Rick Siow Mong and Ting, Daniel Shu Wei},
+  journal = {Cell Reports Medicine},
+  volume  = {5},
+  number  = {2},
+  pages   = {101419},
+  year    = {2024},
+  doi     = {10.1016/j.xcrm.2024.101419},
+  note    = {Author list as corrected by the erratum, doi 10.1016/j.xcrm.2024.101481}
+}
+
+@article{li2025challenges,
+  title   = {From challenges and pitfalls to recommendations and opportunities:
+             Implementing federated learning in healthcare},
+  author  = {Li, Ming and Xu, Pengcheng and Hu, Junjie and Tang, Zeyu and Yang, Guang},
+  journal = {Medical Image Analysis},
+  volume  = {101},
+  pages   = {103497},
+  year    = {2025},
+  doi     = {10.1016/j.media.2025.103497}
+}

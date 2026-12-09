@@ -1,0 +1,76 @@
+% paper/fl_cgm/sections/methods.tex : the methods of the paper. main.tex inputs this file.
+% One session edits one section file. Rules, sources of numbers and citation checks: ../WRITING_GUIDE.md
+% ---------------------------------------------------------------------------
+\section*{Methods}
+
+\subsection*{Cohorts}
+
+Table~\ref{tab:data} lists the nine cohorts. ReplaceBG~\cite{aleppo2017replacebg}, WISDM~\cite{pratley2020wisdm},
+CITY~\cite{laffel2020city}, RT-CGM~\cite{jdrf2008rtcgm}, SENCE~\cite{sence_tbd} and Flair~\cite{bergenstal2021flair}
+are public trial datasets. T1D-UOM is a public UK dataset~\cite{alsuhaymi2025t1duom}. ARISES~\cite{zhu2022arises} and
+ABC4D~\cite{abc4d_nct} are clinical cohorts held at Imperial College London. \todo{Ethics statements for ARISES and
+ABC4D.}
+
+All cohorts were put on a five-minute grid. Gaps of up to 30 minutes were filled by linear interpolation and flagged.
+Longer gaps split the record. Stretches shorter than one window were dropped. In the UK cohorts, values off the
+0.1~mmol/L grid were treated as fills, not readings. Inputs are causal: a filled value never carries a later reading
+into the model input. Each cohort's people were split into five groups. In rotation $k$ ($k = 0, \dots, 4$), group $k$
+formed the test set, a fixed share of the rest formed the validation set, and the remaining people trained the model.
+So over the five rotations every person was a test person exactly once. Seeds 42 to 46 matched rotations 0 to 4.
+
+\subsection*{Forecasting model}
+
+The model is a transformer encoder-decoder after GPFormer~\cite{zhu2024gpformer}, with \V{model/params} parameters.
+It reads the last six hours of CGM at five-minute resolution. Before these, it reads up to seven days in all of
+earlier history as summary tokens: 18 hours in 15-minute bins and six days in one-hour bins. Each bin token holds the
+mean, standard deviation, minimum, maximum and change of the real readings in the bin, and the share of readings
+present. An empty bin uses a learned missing token. The model forecasts the change from the last reading at each
+of the next 24 steps (120 minutes). The six-hour model is the same without the history tokens
+(\V{model/params6h} parameters). Inputs are normalised with the mean and standard deviation of the training data of the
+model's own cohorts.
+
+\subsection*{Training}
+
+All models used Adam with a learning rate of $10^{-4}$, no weight decay and batches of 240 windows. The loss was the
+mean squared error on real target readings. Training ran in rounds for at most 50 rounds and stopped after 10 rounds
+without a better validation score. The round with the best validation score was kept. Validation pooled the
+clients' validation sets, weighted by their number of training windows. Batches were drawn without replacement from a
+stream that continued across rounds.
+
+\emph{Local.} Each cohort alone, with 500 steps per round.
+
+\emph{FedAvg.} Each round the clients ran 2,000 steps in total, shared out in proportion to their training windows.
+Each client kept its own optimiser state across rounds. The server averaged the client models, weighted by training
+windows~\cite{mcmahan2017fedavg}.
+
+\emph{FedDF.} As FedAvg, then the server distilled the five client models into the averaged model~\cite{lin2020feddf}.
+The target was the mean forecast of the client models on windows from a public pool, and the averaged model was trained
+for 5,000 steps per round to match it. The pool held \V{pool/days} patient-days from \V{pool/patients} people in
+\V{pool/nsources} public datasets that took no other part in the study~\cite{james2025brist1dpaper,
+hidalgo2024hupaucm,marling2020ohio}. \todo{Cite the other pool sources.} Its own readings were not used as labels.
+
+\emph{CL.} The five client cohorts pooled at one site, with the same 2,000 steps per round shared out by training
+windows and one optimiser for the whole run.
+
+\emph{CL + pool.} CL with the public pool added as a sixth training cohort. The pool was never used for validation or
+testing.
+
+\emph{Finetuning.} A new site trained a shared model on its own training people for up to 50 epochs of 500 steps,
+stopping after 10 epochs without improvement. The best epoch on the site's validation people was kept, and the
+starting model counted as epoch zero.
+
+\subsection*{Federated system}
+
+We built the FL system for this study. A server on a cloud machine held the run plan, the current models and the
+results. Sites pulled tasks over HTTPS: a training round for one client, a distillation step, or an evaluation. A site
+received only tasks for data it held. Imperial ran its tasks as batch jobs on its own computing cluster. Each site kept
+its raw data. Sites returned model weights and pooled scores. \todo{Describe hardware per site, the job hand-over at
+Imperial, and the failure handling, briefly.}
+
+\subsection*{Evaluation and statistics}
+
+We scored every model on the test people of its rotation, on real target readings only. The main measure is the RMSE
+at 30, 60 and 120 minutes. Persistence (the last reading carried forward) is shown as a floor. For each comparison we
+paired two models on the same test windows and pooled the five rotations. Confidence intervals come from 2,000
+bootstrap draws that resample rotations and then people within each rotation. We also report in how many of the five
+rotations the difference had the same sign.

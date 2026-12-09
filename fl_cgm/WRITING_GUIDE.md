@@ -1,0 +1,284 @@
+# Writing guide for the new paper (`paper/fl_cgm/`)
+
+For the author and for any new session that writes a section. It says where every number, fact and reference
+lives. Written 2026-12-09. Paths are relative to the project root
+(`Desktop/FLDG for blood glucose prediction/`).
+
+## 1. Rules
+
+- Target: npj Digital Medicine, Article. Order: Introduction, Results, Discussion, Methods. Abstract at most 150
+  words, no subheadings. Title at most 15 words, no punctuation. Discussion has no subheadings.
+- The author writes this paper together with Claude. Do not draft whole sections unasked. Agree the plan for a
+  section, then go paragraph by paragraph. Quote text with its file and line number when discussing it.
+- The text lives in `paper/fl_cgm/sections/`, one file per section: `abstract.tex`, `introduction.tex`,
+  `results.tex`, `discussion.tex`, `methods.tex`, `statements.tex`, `tables.tex`. `main.tex` holds only the preamble,
+  the macros and the order. The Introduction was redrafted on 2026-12-09. The other section files still hold the
+  first draft, which is a quarry, not the plan: the author found it too bare and wants each section written fresh.
+- Several sessions write at once, one section each (section 1a). Read 1a before you edit anything.
+- Every citation gets an entry in `citation_checks/<section>.md` in the same turn (section 1b).
+- No hand-typed numbers. Every number comes from `paper/fl_cgm/make_numbers.py` (section 3).
+- The GitHub repo of `paper/` is PUBLIC. Pooled results only. Never put a per-patient number of ABC4D or ARISES in
+  this folder, and never copy `perpatient_long.csv` or anything from `campaigns_backup/` here.
+- Writing: simple words, short sentences, no semicolons, no em-dash asides.
+- Cite Sun et al. (`sun2025multicontinental`, arXiv:2410.17933) as work this paper builds on.
+- Terms used so far: "client sites" (the 5 cohorts that trained together) and "new sites" (the 4 that did not).
+  The results files say "held-in" and "OOD" for the same things. Pick one pair with the author and define it once.
+
+### 1a. Several sessions at once
+
+The author runs one session per section at the same time. To keep them from overwriting each other:
+
+- Ask the author which section you own. Edit only `sections/<your section>.tex` and
+  `citation_checks/<your section>.md`. Do not edit another section's file, and do not edit `main.tex`.
+- Shared files are `references.bib`, `make_numbers.py`, `generated/` and this guide. Change them with small edits
+  to the part you need (the Edit tool). Never rewrite a shared file whole, and never run a script that reads a
+  shared file and writes it back. If you are told a file changed on disk, read it again before you edit.
+  - `references.bib`: add entries at the end. Search for the key first: another session may have added it.
+  - `make_numbers.py`: add your keys or table in one small block, then rerun it. Do not rename or remove keys:
+    other sections use them.
+  - This guide: add to "Notes between sections" below. Do not rewrite other parts.
+- Build into your own files so two builds do not collide:
+  `latexmk -pdf -interaction=nonstopmode -jobname=build_<section> main.tex` in `paper/fl_cgm/`. It writes
+  `build_<section>.pdf` (ignored by git). Do not use `-outdir`: BibTeX then picks up a wrong `references.bib`.
+  Only rebuild the tracked `main.pdf` when the author asks.
+- Give your labels a section prefix (`fig:res-...`, `tab:met-...`) so two sessions do not pick the same one.
+- Commit only when the author asks. Stage your own files by name (`git add fl_cgm/sections/results.tex ...`),
+  never `git add -A`. The repo also syncs with Overleaf: pull before you push.
+- If you need a change in another section (a term, a number that moved, a table), write it under "Notes between
+  sections". Do not make it yourself.
+
+#### Notes between sections
+
+(Add dated lines here: who needs what from which section.)
+
+- 2026-12-09, Introduction: uses "client sites" and "new sites", "federated averaging", "federated distillation",
+  "pooled training". It names FL once as "Federated learning (FL)". It promises these findings in its last
+  paragraph, so Results must deliver them in this order: every joining site gains and small sites gain most,
+  FedAvg falls short of pooled training and distillation closes the gap, new sites gain at short horizons and
+  where data are scarce, 7-day context helps shared models more. It does not mention finetuning yet.
+- 2026-12-09, Results (structure agreed with the author): one master table and one figure per subsection.
+  - Table `tab:res-master` (body `generated/tab_master.tex`): rows = what a model trained on, columns = test site,
+    cell = RMSE at 30 / 60 / 120 min. It is in `sections/tables.tex`. The labels `tab:rmse`, `tab:diffclient`,
+    `tab:diffnew`, `tab:flcl` and `tab:context` no longer exist: do not reference them. Their bodies are still
+    generated, for the Supplement.
+  - Figures `fig:res-client`, `fig:res-new`, `fig:res-context`, drawn by `make_figures.py` into `figures/`
+    (rerun it after `make_numbers.py` when results change). Differences from each site's own Local model.
+  - Subsections: the federation, client sites, new sites (zero-shot first, finetuning after), context length
+    (client sites only, a side finding). The order of findings the Introduction promises still holds.
+  - Terms in Results: "shared models" = FedAvg, FedDF, CL, CL + pool. They are shown as two pairs: FedAvg with CL,
+    FedDF with CL + pool. "Single-site model" = a Local model.
+  - To settle with the author: the Introduction says "pooled training" for CL, and "pool" also names the public
+    data of FedDF and CL + pool. Results says "CL" and "the public pool" for now.
+
+### 1b. Citation checks
+
+The author checks every citation by hand. `citation_checks/` holds one file per section with every cited
+sentence, the claim each citation must carry, a short quote from the source and how far it was checked. Its
+`README.md` has the format and the rules. In short:
+
+- No citation goes into the paper without an entry there, written in the same turn.
+- No reference from memory. Metadata from the Crossref API or the publisher. Read at least the abstract.
+- Grade the fit honestly: `good`, `loose` or `check`. List uncited claims and claims that rest on our own results.
+- Short quotes only (public repo).
+
+`citation_checks/introduction.md` is done (30 references) and shows the level of detail expected.
+
+## 2. What the paper reports
+
+One real federated run, campaign `real1` (2026-12-02 to 2026-12-05): 125 runs, 7,133 tasks, no failed run at the end.
+
+- Client sites: ReplaceBG, WISDM, CITY (run on the UCL group's two PCs), T1D-UOM (Newcastle, on a cloud GPU run by the
+  Newcastle partner), ARISES (Imperial, on its computing cluster, private).
+- New sites: ABC4D (Imperial, private), Flair, RT-CGM, SENCE (public).
+- Models: Local, FedAvg, FedDF, CL, CL + pool. Each with 7 days of context ("LC") and with 6 hours ("6h").
+- Seeds 42 to 46 = test rotations 0 to 4. Every person is a test person once.
+- Horizons 30, 60, 120 min. Test RMSE on real targets.
+
+Open point for the author: how to describe the sites honestly. Four of the five client cohorts are public datasets
+placed at partner sites. Only ARISES and ABC4D are private hospital data.
+
+## 3. Numbers: how they reach the paper
+
+```
+redo_imperial/results_runs_fl_real1/   (fl/export.py + investigation/real1_analysis.py)
+        |
+        v   python paper/fl_cgm/make_numbers.py      (needs pandas; the fl_bg env has it)
+paper/fl_cgm/generated/numbers.tex   macros
+paper/fl_cgm/generated/tab_*.tex     table bodies
+```
+
+Macros in `main.tex`:
+
+| Macro | Gives | Example |
+|---|---|---|
+| `\R{h/model/set}` | RMSE | `\R{30/FedDF/ARISES}`, `\R{120/Local/clientmean}` |
+| `\D{group/h/label/site}` | paired difference | `\D{client_vs_local/30/FedDFvsLocal/ARISES}` |
+| `\DCI{...}` | difference with 95 % CI | same key |
+| `\DA{...}` | absolute value of the difference | same key |
+| `\DK{...}` | rotations with the same sign, k/5 | same key |
+| `\V{key}` | anything else | `\V{data/ARISES/patients}`, `\V{run/tasks}` |
+
+- Label keys drop spaces, write " - " as `vs` and " + pool" as `pool`: "CL + pool - Local" is `CLpoolvsLocal`.
+- Models: `Persistence`, `Local`, `FedAvg`, `FedDF`, `CL`, `CLpool`, the same with `6h`, `FTFedAvg`, `FTFedDF`,
+  `FTCL`, and single-cohort models `LocalReplaceBG`, `LocalWISDM`, `LocalCITY`, `LocalT1D-UOM`, `LocalARISES`.
+- Sets: the 9 cohort names, `clientmean`, `newmean`. In difference keys the mean is `mean`.
+- Difference groups: `client_vs_local`, `client_vs_local_pub` (4 public clients), `client_vs_local_big3`,
+  `new_vs_local`, `new_vs_local_pub` (3 public new sites), `client_vs_cl`, `new_vs_cl`, `abc4d_ft`,
+  `single_on_arises`, `single_on_abc4d`, `lc_vs_6h`, `vs_local_6h`, `lc_vs_6h_big3`, `vs_local_6h_big3`.
+- Other keys: `data/<cohort>/patients|days`, `data/client|new/patients|days`, `pool/days|patients|nsources`,
+  `model/params`, `model/params6h`, `run/runs|tasks|taskhours`, `conv/...`, `ft/abc4d/n|kept`.
+- A missing key prints in red as `??key`. To see every key: open `generated/numbers.tex`.
+- To add a number: add it to `make_numbers.py`, rerun, use the macro. If the number is not in
+  `real1_analysis.json`, add it to `redo_imperial/investigation/real1_analysis.py` first (code lane).
+
+Build: in `paper/fl_cgm/` with MiKTeX on the path (`C:\Users\luyua\AppData\Local\Programs\MiKTeX\miktex\bin\x64`).
+With several sessions running, use your own job name (section 1a). `latexmk -pdf main.tex` rebuilds the tracked
+`main.pdf`.
+
+## 4. Results: where to read them
+
+| Need | File |
+|---|---|
+| Every table of the real run, readable | `redo_imperial/results_runs_fl_real1/summary_real1.md` |
+| The same as data | `redo_imperial/results_runs_fl_real1/real1_analysis.json` |
+| Script behind both, CI method | `redo_imperial/investigation/real1_analysis.py` |
+| Per-run metrics, all subsets | `results_runs_fl_real1/metrics_long.csv` (subsets: all, real, hypo, hyper, falling) |
+| Validation curves per round | `results_runs_fl_real1/rounds.csv` |
+| Run list, task times, sites | `results_runs_fl_real1/runs.csv`, `tasks.csv` |
+| Hypo and Clarke counts (not summarised yet) | `results_runs_fl_real1/hypo_long.csv`, `clarke_long.csv` |
+| PRIVATE, never in the paper folder | `results_runs_fl_real1/perpatient_long.csv`, `redo_imperial/campaigns_backup/real1/` |
+
+Sections of `summary_real1.md`: test sets (line 7), RMSE by set (21), single-cohort models (40), client vs Local
+(52), 4 public clients (81), 3 large clients (110), new sites vs Local (139), 3 public new sites (168), federated vs
+centralised on clients (197) and on new sites (229), ABC4D finetunes (261), ARISES and ABC4D vs single-cohort models
+(302, 343), 7-day vs 6-h (390), convergence (512), finetune epochs (539).
+
+Earlier result sheets with charts (Claude Docs, private): real numbers
+https://claude.ai/artifact/H5Dg7JcqZqCaMZQHikcHj9 , the older one with invented Imperial numbers
+https://claude.ai/artifact/2FbXYMmJHzhVby4o75CHWf . The chart scripts of the first are kept in
+`redo_imperial/report/real1_sample_paper/`. The paper has no figures yet.
+
+### Results still to come
+
+| What | Where | State on 2026-12-09 |
+|---|---|---|
+| Finetunes of real1's models on Flair, RT-CGM, SENCE (60 runs) | `redo_imperial/campaigns/realft` | running. No analysis script yet. Then export with `fl/export.py --campaign campaigns/realft` |
+| 100-round check of the public 7-day Local models (23 runs, patience 5 after round 50) | `campaigns/expLC100`, `campaigns/real_local100` | staged, starts after the finetunes. No analysis script yet |
+
+Current state of both: `redo_imperial/STATUS.md`, "Machines" (top entry). Decisions: `DECISIONS.md` 2026-12-09.
+
+### Experiments outside real1 (Supplement material)
+
+They used 3 seeds, the 4 public clients without ARISES, and the OLD public pool (before OhioT1DM was added). Do not
+pair their numbers with real1's. Say so wherever one is shown (`DECISIONS.md` 2026-12-03).
+
+| Topic | Summary file under `redo_imperial/` |
+|---|---|
+| FedDF control: server trains on the pool's readings | `results_runs_fl_expLCDL/summary_lcdl.md` |
+| FedDF steps and precision (2,000 / 5,000 / 10,000) | `results_runs_fl_expDFS/summary_dfs.md` |
+| FedBE, FedMA | `results_runs_fl_expBEMA/summary_bema.md` |
+| Ensembles, CL + pool | `results_runs_fl_expENS/summary_ens.md` |
+| 7-day context first tested | `results_runs_fl_expLC/summary_lc.md`, `results_runs_fl_expLCDF/summary_lcdf.md` |
+| Finetuning with the 6-h model | `results_runs_fl_expDFT/summary_dft.md` |
+| Model size, tokens, target | `results_runs_fl_expBig/summary_expBig.md`, `results_runs_fl_expArch_3seeds/summary_arch.md` |
+| MLDG equal to FedAvg | `mldg_search/README.md`, `results_runs_fl_fedvar1/summary_rotations.md` |
+| One line per experiment, with status | `EXPERIMENTS.md` |
+
+## 5. Methods: where the facts are
+
+| Topic | Source |
+|---|---|
+| The run as built: arms, budgets, who ran what | `redo_imperial/REAL_RUN/README.md` |
+| Why each choice was made, with dates | `redo_imperial/DECISIONS.md` (2026-11-30 to 2026-12-09 for the real run) |
+| Builder of the run, with its checks | `redo_imperial/REAL_RUN/code/make_real.py`, `make_local.py`, `make_realft.py`, `extend_local100.py` |
+| Exact settings of any run | `campaigns_backup/real1/campaign.json` (private folder, read only) |
+| Cohort table, patient-days, data rules | `redo_imperial/REAL_RUN.md` section 2. Counts: `data/cohorts/<cohort>/build_stats.json`, `rotations.json` |
+| Data pipeline | `data/build_cohorts.py`, `data/build_diadata.py` (WISDM, CITY, SENCE, RT-CGM), `data/make_rotations.py`, `data/make_h120.py` |
+| Data checks and known issues | `redo_imperial/report/data_review_2026-11-09.md`, `STATUS.md` "Facts and limitations to state in the paper" |
+| Public pool for FedDF and CL + pool | `data/make_dfout.py`, `data/add_ohio_pool.py`, `data/cohorts_h120/DFOUT_pool/pool_summary.json` |
+| Model | `code/templates/time_series_prediction/glucose_prediction_gpformer/model/gpformer_model.py` |
+| 7-day history tokens (the docstring is the description) | same folder, `history_gpformer.py`. Test: `tests/test_history.py` |
+| Training step, distillation, CL, finetune loops | `fl/tasks.py` |
+| Rounds, aggregation, model selection, early stop | `fl/state.py` |
+| Scoring, subsets, real targets | `evaluate.py` |
+| FL system design and operation | `fl/DESIGN.md`, `fl/RUNBOOK.md`, `CODEBASE.md`, `report/system/main.pdf` |
+| What happened during the run (joins, faults, fixes) | `STATUS.md` log, entries 2026-12-02 to 2026-12-05 |
+
+Facts worth a line in the paper, each with its source:
+- Server: a cloud CPU machine. Sites pull tasks over HTTPS (`REAL_RUN/README.md`, "Server").
+- Imperial ran as one batch job with 2 GPUs and 5 workers, direct HTTPS, joined 2026-12-04 00:34 (`STATUS.md` log).
+- Faults: empty HTTP 404s from the cloud proxy (fixed by retrying, 2026-12-03), one site's GPU out of memory
+  because another process held it (42 runs failed and were revived, 2026-12-04).
+- Convergence limits: `summary_real1.md` line 512. 7 of 40 shared runs peaked at round 50.
+- All 15 ABC4D finetunes kept the start model (line 539).
+
+The old paper's Methods (`paper/npj/main.tex`, lines 308 to 700) describe the same cohorts and system in more words.
+Its protocol and numbers are OLD. Reuse wording for dataset descriptions only, and check each fact against the files
+above.
+
+## 6. Introduction: agreed flow (author, 2026-12-09)
+
+1. What T1D is. How people manage it with CGM.
+2. Deep learning forecasting from CGM. More data gives better models.
+3. Data sit in silos. A site with little data cannot train a good model.
+4. FL as a solution. Related work. Our questions: does FL help the sites that take part? Does it help new sites?
+   How close does it get to pooled training, and what closes the gap?
+5. What we did.
+
+Drafted in `sections/introduction.tex` on 2026-12-09 with the additions below (author: 'draft it as u see fit').
+Six paragraphs, about 600 words. The author: "the paragraph is fine for now at least", and will edit it. Its
+citations: `citation_checks/introduction.md`.
+
+Claude's additions:
+- One clause on why forecasts matter: alerts before lows and highs, and automated insulin delivery.
+- Sites differ (age, therapy, sensor). This is why a model from one site may not fit another, and why FedAvg falls
+  short of pooled training. Questions 2 and 4 need this set up.
+- State the gap in earlier FL work on glucose in one sentence, after the related work.
+- One sentence that introduces distillation and its need for unlabelled public data.
+- End paragraph 5 with the main findings, as Nature-style papers do. The 7-day context gets one clause there.
+- Keep paragraph 3 to two separate points: small data overfits (ARISES), and populations differ. Do not say local
+  models are always poor: in the results, large sites' own models win at 120 min on new sites.
+
+## 7. References
+
+`paper/fl_cgm/references.bib` is a copy of the old paper's file (65 entries, checked in 2026-09) plus 9 entries
+added on 2026-12-09 from Crossref. Keys below marked "in bib" are there. "Checked" means the DOI resolves in
+Crossref with this title, journal and year (2026-12-09). It does NOT mean the paper was read. For the Introduction's
+30 references the detail is in `citation_checks/introduction.md`, which supersedes this table for them.
+
+| Claim | Reference | State |
+|---|---|---|
+| T1D numbers: about 8.4 million people in 2021 | `gregory2022t1dindex` | in bib. Number from the abstract |
+| Glucose targets, time in range | `battelino2019tir` | in bib |
+| CGM improves control | `beck2017diamond` (JAMA 2017) | in bib, abstract read |
+| Forecasts for alerts and insulin automation | `vettoretti2020advanced`, `bekiari2018ap` | in bib |
+| Predictive suspend cuts lows | `forlenza2018prolog` (Diabetes Care 2018) | in bib, abstract read |
+| Deep learning forecasters | `martinsson2020`, `sergazinov2023gluformer`, `zhu2024gpformer`, `jaloli2023cnnlstm` | in bib |
+|  | `li2020glunet` (IEEE JBHI 2020) | in bib, title only |
+| Public datasets are few and small | `marling2020ohio`, `sergazinov2024glucobench`, `wolff2026metabonet` | in bib |
+| Large pooled CGM data gives models that transfer | `luo2025cgmlsm` (npj Health Systems 2025) | in bib, abstract read: pretrained on 1.6 million CGM records, good zero-shot forecasts on held-out groups |
+|  | Lutsker et al., Nature 2026;650:978-986, 10.1038/s41586-025-09925-9 | checked, not in bib. Trained mostly on people without diabetes. Its gains are for health outcomes, not forecasts |
+| Borrowing data helps a person with little data | `deng2021transfer` (npj Digit Med 2021, type 2) | in bib, abstract read |
+|  | `debois2021transfer` (Comput Methods Programs Biomed 2021) | in bib, abstract read |
+| Models lose accuracy on other datasets | `ghimire2024generalize`, `zhu2024gpformer` | in bib |
+| Health data stay at the sites | `rieke2020future`, `kaissis2020secure` | in bib |
+| FL | `mcmahan2017fedavg` | in bib |
+| FL between real hospitals (imaging, records) | `sheller2020federated` | in bib |
+|  | `dayan2021exam` (Nat Med 2021, 20 institutes) | in bib, abstract read |
+|  | `pati2022fets` (Nat Commun 2022, 71 sites) | in bib, abstract read |
+| Most FL studies in health are proof of concept (5.2 % real-life, 612 studies) | `teo2024federated` | in bib. Figures from the abstract. An erratum exists (10.1016/j.xcrm.2024.101481): check it does not change them |
+| FL for glucose | `sun2025multicontinental`, `piao2026gluadfl`, `piao2023graph`, `darpit2025fedglu`, `defalco2023federated` | in bib. Sun et al. read: 30 simulated subjects (UVA/Padova), machines in five cities on three continents. The others: abstracts only. "Each person a client, federation simulated" comes from the old paper's reference check |
+| Site differences hurt FedAvg | `li2020fedprox`, `karimireddy2020scaffold` | in bib |
+| FedDF | `lin2020feddf` (NeurIPS 2020, vol. 33, arXiv:2006.07242) | in bib, checked on the NeurIPS site |
+| WISDM | Pratley et al., JAMA 2020;323(23):2397, 10.1001/jama.2020.6928 | checked, not in bib |
+| CITY | Laffel et al., JAMA 2020;323(23):2388, 10.1001/jama.2020.6940 | checked, not in bib |
+| RT-CGM | JDRF CGM Study Group, N Engl J Med 2008;359(14):1464-1476, 10.1056/NEJMoa0805017 | checked, not in bib. Confirm it covers all 451 people of the dataset |
+| SENCE | SENCE Study Group, Diabetes Care 2021;44(2):464-472, 10.2337/dc20-1060 | checked, not in bib |
+| ReplaceBG, Flair, T1D-UOM, ARISES, ABC4D, OhioT1DM, BrisT1D, HUPA-UCM | `aleppo2017replacebg`, `bergenstal2021flair`, `alsuhaymi2025t1duom`, `zhu2022arises`, `abc4d_nct`, `marling2020ohio`, `james2025brist1dpaper`, `hidalgo2024hupaucm` | in bib |
+| Other pool sources: CLVer, SHD, ShanghaiT1DM, D1NAMO, CTR3 | | not looked up |
+
+Weak spot: no study was found that varies the number of people and shows forecasting error falling. The closest
+are the transfer and large-pretraining papers above. Some work argues the other way (`manchanda2025lstm`, in bib:
+personal models with little data can match). Word paragraph 2 to fit this, and let our own results carry the claim.
+
+The Scite connector needs a paid plan (2026-12-09). Checks were done with the Crossref API and web search.

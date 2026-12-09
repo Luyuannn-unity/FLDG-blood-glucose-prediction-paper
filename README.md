@@ -18,6 +18,12 @@ what is still open.
 - `revision/figures/` — `fl_system.pdf` (source `fl_system_fig.py`) and
   `data_efficiency.pdf` (source `data_efficiency_fig.py`, which regenerates it
   from the per-seed result CSVs).
+- `npj/` — self-contained npj Digital Medicine variant. `main.tex` was branched
+  from the working file on 2026-09-09 with the title and abstract reworked to
+  npj limits; the remaining npj changes are listed in its header comment. It
+  carries its own `references.bib`, `plos2015.bst` and `figures/`, and compiles
+  on its own with `latexmk -pdf main.tex`. Edit it independently of the PLOS
+  files above.
 - `glucose_fl_paper.tex` — the author's original Overleaf copy. Superseded by the
   working file. Do not edit.
 - `plos2015.bst` — PLOS Vancouver BibTeX style, committed so the bibliography
