@@ -262,7 +262,7 @@ reviewer may raise it.
 | L21 | "Large and varied data are hard to bring together." | Topic sentence. Carried by No. 10 and 11 |
 | L24 | "Clinical cohorts are often small too." | Backed only by our own three UK cohorts in the next sentence |
 | L25-26 | "A model trained on so few people can overfit, and a model trained elsewhere may not suit the local population." | Our results show the first half (ARISES, Local best round 1 to 3) |
-| L40 | "Pooling is what privacy rules prevent, but it shows what sharing could achieve." | Argument, no source |
+| L40 | "Privacy rules prevent centralised training, but it shows what sharing could achieve." | Argument, no source |
 
 ## Claims from our own results (paragraphs 3 and 6)
 
@@ -274,6 +274,6 @@ Source file: `redo_imperial/results_runs_fl_real1/summary_real1.md` (private fol
 | L45-46 | 5 cohorts with 593 people, 4 with 637 | macros `data/client/patients`, `data/new/patients`, summary line 7 |
 | L45, L47-48 | "between three institutions", "public datasets placed at the partner sites" | Imperial, Newcastle, UCL. The author has still to confirm the wording: three public clients ran on the UCL group's PCs, Newcastle's on a cloud GPU |
 | L49-50 | "Every site that joined got a more accurate model, and the smallest sites gained the most." | summary lines 52 to 79. True for FedDF, CL and CL + pool at all horizons. FedAvg ties Local on CITY at 120 min |
-| L50-51 | "Federated averaging fell short of pooled training, and distillation closed the gap." | summary lines 197 to 227 |
+| L50-51 | "Federated averaging fell short of centralised training, and distillation closed the gap." | summary lines 197 to 227 |
 | L51 | "At new sites the shared models helped most at short horizons and where the site's own data were scarce." | summary lines 139 to 195 |
 | L52 | "Seven days of past readings in place of six hours helped the shared models more than the single-site models." | summary lines 390 to 420. Waits on the 100-round check of the Local models |

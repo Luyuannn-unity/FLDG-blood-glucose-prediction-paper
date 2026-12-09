@@ -23,6 +23,8 @@ lives. Written 2026-12-09. Paths are relative to the project root
 - Cite Sun et al. (`sun2025multicontinental`, arXiv:2410.17933) as work this paper builds on.
 - Terms used so far: "client sites" (the 5 cohorts that trained together) and "new sites" (the 4 that did not).
   The results files say "held-in" and "OOD" for the same things. Pick one pair with the author and define it once.
+- CL is "centralised training" in the paper text (author, 2026-12-09). Do not write "pooled training", "pooled
+  data" or "pooling" for it. "Pool" is reserved for the public data used by FedDF and CL + pool.
 
 ### 1a. Several sessions at once
 
@@ -52,9 +54,9 @@ The author runs one session per section at the same time. To keep them from over
 (Add dated lines here: who needs what from which section.)
 
 - 2026-12-09, Introduction: uses "client sites" and "new sites", "federated averaging", "federated distillation",
-  "pooled training". It names FL once as "Federated learning (FL)". It promises these findings in its last
+  "centralised training". It names FL once as "Federated learning (FL)". It promises these findings in its last
   paragraph, so Results must deliver them in this order: every joining site gains and small sites gain most,
-  FedAvg falls short of pooled training and distillation closes the gap, new sites gain at short horizons and
+  FedAvg falls short of centralised training and distillation closes the gap, new sites gain at short horizons and
   where data are scarce, 7-day context helps shared models more. It does not mention finetuning yet.
 - 2026-12-09, Results (structure agreed with the author): one master table and one figure per subsection.
   - Table `tab:res-master` (body `generated/tab_master.tex`): rows = what a model trained on, columns = test site,
@@ -69,6 +71,38 @@ The author runs one session per section at the same time. To keep them from over
     FedDF with CL + pool. "Single-site model" = a Local model.
   - To settle with the author: the Introduction says "pooled training" for CL, and "pool" also names the public
     data of FedDF and CL + pool. Results says "CL" and "the public pool" for now.
+- 2026-12-09, settled by the author (told to the Introduction session): CL is "centralised training", and "pool"
+  is kept for the public distillation data. The Introduction is changed. The first-draft text in `abstract.tex`,
+  `results.tex`, `discussion.tex`, `methods.tex` and `tables.tex` still says "pooled" for CL in places: each
+  section's session should change it when it rewrites that section.
+- 2026-12-09, Methods (rewritten from the code; author: write the whole section). For the other sections:
+  - Author's rules for the Methods, which the other sections should follow too: do not single out Imperial, ARISES
+    or ABC4D. Say what ran where. Access is a column of the dataset table: ARISES and ABC4D "proprietary", OhioT1DM
+    "data use agreement", all others "public". No ethics text for the Imperial studies (their papers are cited). No
+    account of faults during the run. Data and code availability belong to `statements.tex`, not to Methods.
+  - New table `tab:met-data` (in `sections/methods.tex`, body `generated/tab_met_data.tex`): the nine cohorts and the
+    eight pool datasets, with where each was used, people, patient-days, test / validation people, access and
+    reference. It covers everything in `tab:data` (`sections/tables.tex`). To the owner of `tables.tex`: drop
+    `tab:data` and point `Table~\ref{tab:data}` in Results at `tab:met-data`, or tell the Methods session to cut
+    the cohort rows. The author decides.
+  - New table `tab:met-models`: per model the training data, steps per round, optimiser state and where it trained.
+  - The two Methods tables are floats inside `methods.tex`, so in a draft build they take numbers 1 and 2 and the
+    Results tables become 3 and 4. When the paper is assembled, move them into `tables.tex` after the Results tables.
+  - New macros `\V{met/...}` (settings of the run, read from `redo_imperial/campaigns/real1/campaign.json` by
+    `methods_block` in `make_numbers.py`, which fails if a setting differs between runs). Examples: `met/fl/steps`,
+    `met/fl/steps/<cohort>`, `met/distill/steps`, `met/rounds`, `met/patience`, `met/boot/draws`. Use them instead
+    of typing a setting.
+  - Facts that other sections state and the code does not support as written:
+    - Results L14-15 "sent back model weights and pooled scores": sites returned counts and error sums per test
+      person, not pooled scores only.
+    - Results L15 and Introduction L47 "never left Imperial": processed copies of ARISES and ABC4D are on the UCL
+      PC that built the bundles. True as written: in the run, only Imperial's machines read them.
+    - Results L18 "The run trained 125 models": 125 is the number of runs, which includes 30 statistics jobs, 5
+      persistence jobs and 20 scoring jobs of models trained elsewhere.
+    - RT-CGM is two trials (322 + 129 people). Cite both: `jdrf2008rtcgm`, `jdrf2009rtcgm`.
+  - New bib keys (end of `references.bib`): `pratley2020wisdm`, `laffel2020city`, `jdrf2008rtcgm`, `jdrf2009rtcgm`,
+    `sence2021cgm`, `mcvean2023clver`, `weinstock2016shd`, `anderson2016ctr3`, `zhao2023shanghai`,
+    `dubosson2018d1namo`, `kingma2014adam`. The key `sence_tbd` of the first draft does not exist.
 
 ### 1b. Citation checks
 
@@ -222,7 +256,7 @@ above.
 2. Deep learning forecasting from CGM. More data gives better models.
 3. Data sit in silos. A site with little data cannot train a good model.
 4. FL as a solution. Related work. Our questions: does FL help the sites that take part? Does it help new sites?
-   How close does it get to pooled training, and what closes the gap?
+   How close does it get to centralised training, and what closes the gap?
 5. What we did.
 
 Drafted in `sections/introduction.tex` on 2026-12-09 with the additions below (author: 'draft it as u see fit').
@@ -232,7 +266,7 @@ citations: `citation_checks/introduction.md`.
 Claude's additions:
 - One clause on why forecasts matter: alerts before lows and highs, and automated insulin delivery.
 - Sites differ (age, therapy, sensor). This is why a model from one site may not fit another, and why FedAvg falls
-  short of pooled training. Questions 2 and 4 need this set up.
+  short of centralised training. Questions 2 and 4 need this set up.
 - State the gap in earlier FL work on glucose in one sentence, after the related work.
 - One sentence that introduces distillation and its need for unlabelled public data.
 - End paragraph 5 with the main findings, as Nature-style papers do. The 7-day context gets one clause there.

@@ -8,6 +8,7 @@ Reads (never edits):
   redo_imperial/results_runs_fl_real1/metrics_long.csv, tasks.csv, runs.csv   (fl/export.py)
   redo_imperial/data/cohorts/<cohort>/build_stats.json, rotations.json
   redo_imperial/data/cohorts_h120/DFOUT_pool/pool_summary.json
+  redo_imperial/campaigns/{real1,realft,expLC,real_local,expArch,expArch2,real_local6h}/campaign.json (settings only)
 Writes:
   generated/numbers.tex  macros: \\V{key} value, \\VCI{key} value [CI], \\VK{key} sign count k/5
   generated/tab_*.tex    table bodies
@@ -60,6 +61,191 @@ class Macros:
         self.put(k + "/ci", f"{mm(v, True)} [{mm(lo, True)}, {mm(hi, True)}]")
         self.put(k + "/k", f"{kk}/5")
         self.put(k + "/abs", mm(abs(v)))
+
+
+# --- Methods session (2026-12-09): the settings of the run and the dataset table of the Methods.
+# Settings are read from the campaign files that built the runs, and each is asserted to be the same in every run
+# it is quoted for, so the Methods text cannot drift from what ran. Keys: met/... ; table: generated/tab_met_data.tex.
+MET_USED_AT = {"ReplaceBG": "UCL", "WISDM": "UCL", "CITY": "UCL", "T1D-UOM": "Newcastle", "ARISES": "Imperial",
+               "ABC4D": "Imperial", "Flair": "UCL", "RT-CGM": "UCL", "SENCE": "UCL"}
+MET_ACCESS = {"ARISES": "proprietary", "ABC4D": "proprietary", "OhioT1DM": "data use agreement"}   # others: public
+MET_CITE = {"ReplaceBG": "aleppo2017replacebg", "WISDM": "pratley2020wisdm", "CITY": "laffel2020city",
+            "T1D-UOM": "alsuhaymi2025t1duom", "ARISES": "zhu2022arises", "ABC4D": "abc4d_nct",
+            "Flair": "bergenstal2021flair", "RT-CGM": "jdrf2008rtcgm,jdrf2009rtcgm", "SENCE": "sence2021cgm",
+            "CLVer": "mcvean2023clver", "SHD": "weinstock2016shd", "CTR3": "anderson2016ctr3",
+            "BrisT1D": "james2025brist1dpaper", "HUPA-UCM": "hidalgo2024hupaucm", "OhioT1DM": "marling2020ohio",
+            "ShanghaiT1DM": "zhao2023shanghai", "D1NAMO": "dubosson2018d1namo"}
+MET_POOL_NOTE = {"CLVer": "age 7 to 17, new diagnosis, standard care", "SHD": "adults 60 and over",
+                 "CTR3": "adults, automated insulin delivery", "BrisT1D": "UK, young adults",
+                 "HUPA-UCM": "FreeStyle Libre 2 users", "OhioT1DM": "--", "ShanghaiT1DM": "China", "D1NAMO": "--"}
+
+
+def methods_block(M, j):
+    import math
+    import re
+
+    def runs_of(name):
+        c = json.loads((REDO / "campaigns" / name / "campaign.json").read_text(encoding="utf-8"))
+        return c, (list(c["runs"].values()) if isinstance(c["runs"], dict) else list(c["runs"]))
+
+    def one(vals, what):
+        s = {json.dumps(v, sort_keys=True) for v in vals}
+        assert len(s) == 1, (what, sorted(s))
+        return json.loads(next(iter(s)))
+
+    def rng(vals):
+        lo, hi = min(vals), max(vals)
+        return comma(lo) if lo == hi else f"{comma(lo)} to {comma(hi)}"
+
+    camp, runs = runs_of("real1")
+    _, ft_runs = runs_of("realft")
+    train = [r for r in runs if r["kind"] in ("fl", "central")]
+    fts = [r for r in runs + ft_runs if r["kind"] == "finetune"]
+    ta = lambda r: r["cfg"]["train_args"]
+    da = lambda r: r["cfg"]["data_args"]
+    ma = lambda r: r["cfg"]["model_args"]
+
+    # optimiser, loss, rounds
+    lr = one([ta(r)["proposer_learning_rate"] for r in train] + [r["lr"] for r in fts], "lr")
+    e = round(math.log10(lr))
+    assert abs(10 ** e - lr) < 1e-12, lr
+    M.put("met/lr", f"10^{{{e}}}")
+    assert one([ta(r)["proposer_train_optimizer_name"] for r in train + fts], "optimiser") == "adam"
+    assert one([ta(r)["proposer_train_weight_decay"] for r in train + fts], "weight decay") == 0
+    assert one([ta(r)["proposer_grad_clip"] for r in train + fts], "clip") == 0
+    assert one([ta(r)["proposer_loss_type"] for r in train + fts], "loss") == "mse"
+    assert one([ta(r)["proposer_train_lr_scheduler_type"] for r in train + fts], "schedule") == "constant"
+    assert one([bool(ta(r).get("persist_client_opt")) for r in train], "kept Adam") is True
+    M.put("met/batch", str(one([ta(r)["proposer_train_batch_size"] for r in train + fts], "batch")))
+    M.put("met/rounds", str(one([r["rounds"] for r in train], "rounds")))
+    M.put("met/patience", str(one([r["patience"] for r in train], "patience")))
+    M.put("met/seeds", f"{min(camp['seeds'])} to {max(camp['seeds'])}")
+    M.put("met/rotations", str(len(camp["rotations"])))
+
+    # windows and inputs
+    step = one([da(r)["sampling_minutes"] for r in train + fts], "grid")
+    seq = one([da(r)["seq_len"] for r in train + fts], "seq_len")
+    pred = one([da(r)["pred_len"] for r in train + fts], "pred_len")
+    assert one([da(r)["causal_inputs"] for r in train + fts], "causal") is True
+    assert one([da(r)["stride"] for r in train + fts], "stride") == 1
+    assert one([bool(da(r).get("use_bolus")) for r in train + fts], "CGM only") is False
+    M.put("met/grid/min", str(step))
+    M.put("met/ctx/steps", str(seq))
+    M.put("met/ctx/hours", f"{seq * step / 60:g}")
+    M.put("met/pred/steps", str(pred))
+    M.put("met/pred/min", str(pred * step))
+    M.put("met/win/hours", f"{(seq + pred) * step / 60:g}")
+    M.put("met/label", str(one([da(r)["label_len"] for r in train + fts], "label_len")))
+    M.put("met/gap/min", str(one([da(r)["max_gap_steps"] for r in train + fts], "gap") * step))
+    M.put("met/valstride", str(one([da(r)["val_stride"] for r in train + fts], "val stride")))
+    lc = [r for r in train + fts if da(r).get("history")]
+    assert len(lc) < len(train + fts)                       # the six-hour runs have no history
+    (b1, k1), (b2, k2) = one([da(r)["history"] for r in lc], "history layout")
+    M.put("met/hist/tokens", str(b1 + b2))
+    M.put("met/hist/min1", str(k1 * step))
+    M.put("met/hist/hours1", f"{b1 * k1 * step / 60:g}")
+    M.put("met/hist/min2", str(k2 * step))
+    M.put("met/hist/days2", f"{b2 * k2 * step / 1440:g}")
+    M.put("met/hist/days", f"{(b1 * k1 + b2 * k2 + seq) * step / 1440:g}")
+
+    # model
+    for k_, name in (("d_model", "dmodel"), ("n_heads", "heads"), ("e_layers", "elayers"), ("d_layers", "dlayers"),
+                     ("d_ff", "dff"), ("dropout", "dropout")):
+        M.put(f"met/model/{name}", f"{one([ma(r)[k_] for r in train + fts], k_):g}")
+    assert one([ma(r).get("target") for r in train + fts], "target") == "delta"
+    assert one([ma(r)["enc_in"] for r in train + fts], "inputs") == 1
+
+    # steps per round
+    fl = [r for r in train if r["kind"] == "fl" and len(r["clients"]) > 1]
+    loc = [r for r in train if r["kind"] == "fl" and len(r["clients"]) == 1]
+    cl5 = [r for r in train if r["kind"] == "central" and len(r["clients"]) == 5]
+    cl6 = [r for r in train if r["kind"] == "central" and len(r["clients"]) == 6]
+    assert fl and loc and cl5 and cl6 and len(fl) + len(loc) + len(cl5) + len(cl6) == len(train)
+    assert one([sorted(r["clients"]) for r in fl + cl5], "clients") == sorted(CLIENTS)
+    assert one([ta(r).get("aggregation_weighting") for r in fl], "aggregation") == "samples"
+    assert one([ta(r).get("val_weighting") for r in fl + cl5 + cl6], "selection") == "samples"
+    M.put("met/local/steps", comma(one([r["K"] for r in loc], "local steps")))
+    M.put("met/fl/steps", comma(one([sum(r["client_steps"].values()) for r in fl], "FL steps")))
+    for c in CLIENTS:
+        M.put(f"met/fl/steps/{c}", rng([r["client_steps"][c] for r in fl]))
+    assert one([ta(r).get("central_sampling") for r in cl5 + cl6], "CL sampling") == "pooled"
+    M.put("met/cl/steps", comma(one([r["K"] * len(r["clients"]) for r in cl5], "CL steps")))
+    M.put("met/clpool/steps", comma(one([r["K"] * len(r["clients"]) for r in cl6], "CL + pool steps")))
+    assert one([ta(r).get("central_train_only") for r in cl6], "pool train only") == ["DFOUT_pool"]
+    assert one([r["norm_from"] for r in fl + cl5 + cl6], "normalisation") == CLIENTS      # the pool is not in it
+    df = [r for r in fl if ta(r).get("distill")]
+    assert len(df) * 2 == len(fl)
+    M.put("met/distill/steps", comma(one([ta(r)["distill"]["steps"] for r in df], "distill steps")))
+    assert one([ta(r)["distill"]["precision"] for r in df], "precision") == "bf16"
+    assert one([ta(r)["distill"]["pool"] for r in df], "pool") == ["DFOUT_pool"]
+    assert one([ta(r)["distill"].get("weighting") for r in df], "teacher weights") == "samples"
+    assert one([ta(r)["distill"].get("lr") for r in df], "distill lr") is None           # = the run's rate
+
+    # finetuning: real1 (ABC4D) and realft (Flair, RT-CGM, SENCE)
+    M.put("met/ft/epochs", str(one([r["epochs"] for r in fts], "ft epochs")))
+    M.put("met/ft/steps", comma(one([r["steps_per_epoch"] for r in fts], "ft steps")))
+    M.put("met/ft/patience", str(one([r["patience"] for r in fts], "ft patience")))
+    assert one([r["frac"] for r in fts], "ft fraction") == 1.0
+    assert one([r["norm_from"] for r in fts], "ft normalisation") == "source"
+    assert sorted({r["target"] for r in fts}) == sorted(NEW)
+
+    # the public Local models were trained in other campaigns: the same budget there
+    for name, prefix in (("expLC", "locallc_"), ("real_local", "locallc_"), ("expArch", "localtgtD_"),
+                         ("expArch2", "localtgtD_"), ("real_local6h", "localtgtD_")):
+        _, rs = runs_of(name)
+        pub = [r for r in rs if str(r.get("arm_id", "")).startswith(prefix)]
+        assert pub, name
+        for r in pub:
+            got = (r["K"], r["rounds"], r["patience"], ta(r)["proposer_learning_rate"],
+                   ta(r)["proposer_train_batch_size"], ta(r)["proposer_train_weight_decay"],
+                   bool(ta(r).get("persist_client_opt")), ma(r).get("target"), da(r)["pred_len"],
+                   json.dumps(da(r).get("history")))
+            want = (loc[0]["K"], loc[0]["rounds"], loc[0]["patience"], lr, ta(loc[0])["proposer_train_batch_size"],
+                    0.0, True, "delta", pred, json.dumps([[b1, k1], [b2, k2]] if prefix == "locallc_" else None))
+            assert got == want, (name, r["id"], got, want)
+
+    # statistics
+    src = (REDO / "investigation" / "fedvar_rot_analysis.py").read_text(encoding="utf-8")
+    M.put("met/boot/draws", comma(int(re.search(r"^B_DRAWS = (\d+)", src, re.M).group(1))))
+
+    # data facts and the dataset table
+    rows = []
+    minlen = set()
+    for c in CLIENTS + NEW:
+        b = json.loads((REDO / "data" / "cohorts" / c / "build_stats.json").read_text(encoding="utf-8"))
+        rot = json.loads((REDO / "data" / "cohorts" / c / "rotations.json").read_text(encoding="utf-8"))
+        minlen.add(b["min_segment_len"])
+        n = j["sets"][c]["patients"]
+        assert n == rot["n_patients"], c
+        ppr = j["sets"][c]["patients_per_rotation"]
+        days = sum(b[s]["real_patient_days"] for s in ("train", "val", "test"))
+        if (b.get("aid_patients") or {}).get("all"):
+            assert not b["aid_patients"]["dropped"], c
+            M.put(f"met/aid/{c}", str(len(b["aid_patients"]["all"])))
+        if b.get("device_left_out"):
+            gone = len(b["device_left_out"]["patients_without_any_reading_left"])
+            M.put(f"met/dropped/{c}/source", comma(b["patients_in_source"] + gone))
+        if rot["slow_sensor_patients"]:
+            M.put(f"met/slow/{c}", str(rot["slow_sensor_patients"]))
+        M.put(f"met/val/{c}", str(rot["n_val"]))
+        rows.append(f"{c} & {'Client site' if c in CLIENTS else 'New site'} & {MET_USED_AT[c]} & {NOTE[c]} & "
+                    f"{comma(n)} & {comma(round(days))} & {rng(ppr)} / {rot['n_val']} & "
+                    f"{MET_ACCESS.get(c, 'public')} & \\cite{{{MET_CITE[c]}}} \\\\")
+        if c == CLIENTS[-1]:
+            rows.append("\\addlinespace")
+    assert len(minlen) == 1
+    M.put("met/minlen/hours", f"{minlen.pop() * step / 60:g}")
+    pool = json.loads((REDO / "data" / "cohorts_h120" / "DFOUT_pool" / "pool_summary.json").read_text(encoding="utf-8"))
+    people = {k.split(" (")[0]: v for k, v in pool["sources"].items()}
+    assert set(people) == set(pool["real_days_by_source"]) == set(MET_POOL_NOTE)
+    rows.append("\\addlinespace")
+    for s in sorted(people, key=lambda s: -pool["real_days_by_source"][s]):
+        rows.append(f"{s} & Pool & UCL, Imperial & {MET_POOL_NOTE[s]} & {comma(people[s])} & "
+                    f"{comma(round(pool['real_days_by_source'][s]))} & -- & {MET_ACCESS.get(s, 'public')} & "
+                    f"\\cite{{{MET_CITE[s]}}} \\\\")
+    M.put("met/pool/dua", str(sum(MET_ACCESS.get(s) == "data use agreement" for s in people)))
+    M.put("met/pool/public", str(sum(s not in MET_ACCESS for s in people)))
+    (OUT / "tab_met_data.tex").write_text("\n".join(rows) + "\n", encoding="utf-8")
 
 
 def main():
@@ -257,6 +443,8 @@ def main():
     M.put("single/ncells", str(len(HORIZONS) * len(NEW)))
     for a in shared_arms:
         M.put(f"single/{key(a)}/winsbest", str(wins[a]))
+
+    methods_block(M, j)          # Methods session: met/... keys and generated/tab_met_data.tex
 
     (OUT / "numbers.tex").write_text(
         "% generated by make_numbers.py: do not edit\n" + "\n".join(M.lines) + "\n", encoding="utf-8")
