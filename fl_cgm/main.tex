@@ -1,0 +1,408 @@
+% ============================================================================
+%  New paper from the real FL run (real1), started 2026-12-09.
+%  Target: an npj journal (Article: Introduction, Results, Discussion, Methods; abstract <= 150 words, no
+%  subheadings; title <= 15 words, no punctuation; Discussion without subheadings).
+%  Every number is a macro from generated/numbers.tex or a table from generated/tab_*.tex, written by
+%  make_numbers.py from redo_imperial/results_runs_fl_real1. Do not type numbers into this file.
+%  A missing macro prints in red as ??key.
+%  Writing rules: simple words, short sentences, no semicolons, no em-dash asides.
+%  TODO markers: \todo{...} prints in blue.
+%  References not yet in references.bib (print as [?]): lin2020feddf (FedDF), pratley2020wisdm, laffel2020city,
+%  jdrf2008rtcgm, sence_tbd, and the pool sources (CLVer, SHD, ShanghaiT1DM, D1NAMO, CTR3). Verify each before adding.
+% ============================================================================
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=2.5cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{adjustbox}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{lineno}
+\usepackage{hyperref}
+\linenumbers
+
+\makeatletter
+\newcommand{\V}[1]{\@ifundefined{n@#1}{\textcolor{red}{\textbf{??\detokenize{#1}}}}{\csname n@#1\endcsname}}
+\newcommand{\tabin}[1]{\@@input #1 }
+\makeatother
+\newcommand{\D}[1]{\V{d/#1}}          % paired difference
+\newcommand{\DCI}[1]{\V{d/#1/ci}}     % with 95% CI
+\newcommand{\DA}[1]{\V{d/#1/abs}}     % absolute value
+\newcommand{\DK}[1]{\V{d/#1/k}}       % rotations with the same sign
+\newcommand{\R}[1]{\V{rmse/#1}}       % RMSE
+\newcommand{\todo}[1]{\textcolor{blue}{[TODO: #1]}}
+\input{generated/numbers.tex}
+
+\title{Federated learning across hospitals improves glucose forecasting most where data are scarce}
+\author{\todo{authors and affiliations}}
+\date{}
+
+\begin{document}
+\maketitle
+
+% ---------------------------------------------------------------------------
+\begin{abstract}
+Forecasts from continuous glucose monitoring can warn people with type 1 diabetes before glucose goes too high or too
+low. Good models need data from many people, but clinical data stay at the sites that collect them. We trained
+forecasting models by federated learning across three institutions over the internet, with five client cohorts
+(\V{data/client/patients} people) and four further sites that never took part in training (\V{data/new/patients}
+people). At 30 minutes, every federated model was more accurate than each client's own model. The gain was largest
+where data were scarce: error fell by \DA{client_vs_local/30/FedDFvsLocal/ARISES}~mg/dL in a hospital cohort of
+\V{data/ARISES/patients} people. Federated averaging trailed a model trained on all data pooled in one place. Adding
+ensemble distillation on public data closed that gap. At new sites, the shared models helped most at short horizons.
+A seven-day input context helped shared models more than single-site models. Federated learning can give small
+clinics the benefit of large datasets without moving patient data.
+\end{abstract}
+
+% ---------------------------------------------------------------------------
+\section*{Introduction}
+
+People with type 1 diabetes manage glucose many times a day. Continuous glucose monitors (CGM) record a reading
+every five minutes, and a forecast of the next one or two hours could warn of lows and highs before they
+happen~\cite{vettoretti2020advanced,battelino2019tir}. Deep learning models now forecast CGM well on public
+benchmarks~\cite{zhu2024gpformer,sergazinov2024glucobench}. They need data from many people to do so.
+
+Most CGM data sit in hospitals and trials. Rules on privacy and data ownership often stop these data from being
+pooled. Many clinics hold data from only tens of people. A model trained on so little data overfits, and a model
+trained elsewhere may not fit the local population.
+
+Federated learning (FL) trains one model across sites without moving the data~\cite{mcmahan2017fedavg,
+rieke2020future,sheller2020federated}. Each site trains on its own data, and only model weights travel. Earlier work
+on FL for glucose forecasting simulated the sites on one machine or split one dataset into
+clients~\cite{piao2026gluadfl,darpit2025fedglu,defalco2023federated}. Our earlier study across continents showed that
+FL can work at scale~\cite{sun2025multicontinental}. This study builds on it. Three questions remain open for
+clinical CGM data. Does FL help when it runs between real institutions? How close does it come to pooling all data
+in one place? And does a federated model help a new site that did not take part?
+
+We answer these questions with a federation that ran over the internet between three institutions. Five client
+cohorts trained together. They included two hospital cohorts that never left their institution. Four more cohorts
+served as new sites. We compared each site's own model, federated averaging (FedAvg), federated ensemble distillation
+(FedDF)~\cite{lin2020feddf}, and centralised training on the pooled data. We report forecasting error at 30, 60 and
+120 minutes on test people the models never saw, with five rotations of the test set.
+
+% ---------------------------------------------------------------------------
+\section*{Results}
+
+\subsection*{A federation of five cohorts across three institutions}
+
+Table~\ref{tab:data} lists the cohorts. The five client cohorts held \V{data/client/patients} people and
+\V{data/client/days} patient-days of real CGM readings. Imperial College London held ARISES. Newcastle University
+hosted T1D-UOM. University College London hosted ReplaceBG, WISDM and CITY. A coordination server ran on a cloud
+machine. Each site pulled tasks from the server, trained on its own data, and sent back model weights and pooled
+scores. ARISES and ABC4D never left Imperial. The four new sites were ABC4D at Imperial and three public cohorts:
+Flair, RT-CGM and SENCE. Together they held \V{data/new/patients} people.
+
+The run trained \V{run/runs} models in \V{run/tasks} tasks, with \V{run/taskhours}~GPU-hours of work across the sites.
+Every model forecasts the next 120 minutes from up to seven days of past readings (Methods). We trained five kinds of
+model. Local models trained on one cohort only. FedAvg averaged the client models after each round. FedDF added a
+distillation step at the server, which used unlabelled public CGM data. CL trained one model on all five cohorts at
+one site, as if the data could be pooled. CL + pool added the same public data to CL as training data.
+
+\subsection*{Federated models beat each site's own model}
+
+At 30 minutes, every shared model was more accurate than each client's own Local model, in all five test rotations
+(Table~\ref{tab:rmse}, Table~\ref{tab:diffclient}). Averaged over the five clients, the root mean square error (RMSE)
+was \R{30/Local/clientmean}~mg/dL for Local, \R{30/FedAvg/clientmean} for FedAvg, \R{30/FedDF/clientmean} for FedDF,
+\R{30/CL/clientmean} for CL and \R{30/CLpool/clientmean} for CL + pool.
+
+The gain depended on the size of the cohort. The three large cohorts gained a little. FedDF lowered their mean error
+by \DA{client_vs_local_big3/30/FedDFvsLocal/mean}~mg/dL and FedAvg by \DA{client_vs_local_big3/30/FedAvgvsLocal/mean}.
+The two small cohorts gained much more. In T1D-UOM (\V{data/T1D-UOM/patients} people) FedDF lowered the error by
+\DA{client_vs_local/30/FedDFvsLocal/T1D-UOM}~mg/dL. In ARISES (\V{data/ARISES/patients} people) it lowered it by
+\DCI{client_vs_local/30/FedDFvsLocal/ARISES}~mg/dL. A Local model on ARISES reached its best validation score in round
+\V{conv/LocalLCARISES/best} of 50 and then got worse, so the cohort is too small to train a model alone. A model
+borrowed from a single large public cohort did not solve this either. On ARISES, FedDF beat the best single-cohort
+model (CITY) by \DCI{single_on_arises/30/FedDFvsLocalCITY/ARISES}~mg/dL.
+
+The same pattern held at 60 and 120 minutes (Table~\ref{tab:diffclient}). The one exception was FedAvg on CITY at
+120 minutes, which tied with Local (\DCI{client_vs_local/120/FedAvgvsLocal/CITY}~mg/dL).
+
+\subsection*{Distillation closes the gap to pooled training}
+
+FedAvg trailed centralised training. Over the five clients its error at 30 minutes was
+\DCI{client_vs_cl/30/FedAvgvsCL/mean}~mg/dL higher than CL's (Table~\ref{tab:flcl}). FedDF closed this gap. It differed
+from CL by \DCI{client_vs_cl/30/FedDFvsCL/mean}~mg/dL on the clients and by \DCI{new_vs_cl/30/FedDFvsCL/mean}~mg/dL on
+the new sites. FedDF beat FedAvg by \DA{client_vs_cl/30/FedDFvsFedAvg/mean}~mg/dL on the clients, in all five
+rotations.
+
+FedDF uses public data that CL does not. We therefore also trained CL with the same public data as extra training data
+(CL + pool). The public data helped CL only a little (\DCI{client_vs_cl/30/CLpoolvsCL/mean}~mg/dL), and FedDF matched
+CL + pool (\DCI{client_vs_cl/30/FedDFvsCLpool/mean}~mg/dL). At 120 minutes FedDF fell slightly behind CL + pool
+(\DCI{client_vs_cl/120/FedDFvsCLpool/mean}~mg/dL). The smallest public client, T1D-UOM, did not gain from distillation.
+There, FedDF trailed CL by \D{client_vs_cl/30/FedDFvsCL/T1D-UOM} to \D{client_vs_cl/120/FedDFvsCL/T1D-UOM}~mg/dL across
+the three horizons. Distillation roughly doubled the compute per run (\V{conv/FedDFLC/hours} task-hours against
+\V{conv/FedAvgLC/hours} for FedAvg).
+
+\subsection*{Shared models help new sites most at short horizons}
+
+The four new sites took no part in training. We applied each shared model to them as it was and compared it with a
+Local model trained on the site's own data (Table~\ref{tab:diffnew}).
+
+ABC4D, a hospital cohort of \V{data/ABC4D/patients} people, gained the most. FedDF lowered its error by
+\DCI{new_vs_local/30/FedDFvsLocal/ABC4D}~mg/dL at 30 minutes and by \DCI{new_vs_local/120/FedDFvsLocal/ABC4D}~mg/dL at
+120 minutes. It also beat the best single public model (ReplaceBG) by
+\DCI{single_on_abc4d/30/FedDFvsLocalReplaceBG/ABC4D}~mg/dL.
+
+The three public new sites are large. Their own Local models are therefore strong. Here the result depended on the
+horizon. At 30 minutes, FedDF beat Local by \DCI{new_vs_local_pub/30/FedDFvsLocal/mean}~mg/dL and CL + pool by
+\DCI{new_vs_local_pub/30/CLpoolvsLocal/mean}. FedAvg did not
+(\DCI{new_vs_local_pub/30/FedAvgvsLocal/mean}). At 120 minutes every shared model was worse than Local, most of all
+FedAvg (\DCI{new_vs_local_pub/120/FedAvgvsLocal/mean}~mg/dL). The largest loss was on SENCE, a cohort of young
+children (FedDF \DCI{new_vs_local/120/FedDFvsLocal/SENCE}~mg/dL at 120 minutes).
+
+\subsection*{Finetuning at new sites}
+
+A new site can also adapt a shared model on its own data. At ABC4D the validation set held three people per rotation.
+In all \V{ft/abc4d/n} finetuning runs, no epoch of finetuning beat the starting model on validation, so the finetuned
+model equalled the shared model. \todo{Finetunes on Flair, RT-CGM and SENCE (campaign realft) are running. Add their
+results here: finetuned minus zero-shot, finetuned minus Local, FedDF against CL after finetuning.}
+
+\subsection*{A longer context helps shared models more than Local models}
+
+All models above read up to seven days of past CGM. We also trained every model with only the last six hours
+(Table~\ref{tab:context}). The longer context helped every model at 120 minutes, but it helped the shared models more.
+On the clients it lowered the error at 120 minutes by \DA{lc_vs_6h/120/FedDFvsFedDF6h/mean}~mg/dL for FedDF,
+\DA{lc_vs_6h/120/FedAvgvsFedAvg6h/mean} for FedAvg and \DA{lc_vs_6h/120/CLvsCL6h/mean} for CL, against
+\DA{lc_vs_6h/120/LocalvsLocal6h/mean} for Local. At 30 minutes Local did not gain at all
+(\DCI{lc_vs_6h/30/LocalvsLocal6h/mean}~mg/dL), while FedDF did (\DCI{lc_vs_6h/30/FedDFvsFedDF6h/mean}). The advantage of
+FedAvg over Local at 30 minutes was therefore larger with seven days of context
+(\D{client_vs_local/30/FedAvgvsLocal/mean}~mg/dL) than with six hours (\D{vs_local_6h/30/FedAvg6hvsLocal6h/mean}).
+\todo{Local models on the large cohorts were still improving at round 50. Add the 100-round Local check
+(campaigns expLC100, real\_local100) here.}
+
+% ---------------------------------------------------------------------------
+\section*{Discussion}
+
+Federated learning between real institutions gave every client a better forecasting model than it could train alone.
+The gain was small for cohorts with hundreds of people and large for the two cohorts with about a dozen. This is the
+setting that matters most in practice. A single clinic rarely has data from hundreds of people with CGM, and a model
+trained on a few dozen overfits within a few rounds. The federation also beat the best model trained on any single
+large public cohort, so the benefit came from training together, not only from borrowing a bigger dataset.
+
+Plain federated averaging fell short of pooled training by about a quarter of a mg/dL. Distillation at the server
+removed that gap. FedDF matched centralised training on the clients and slightly beat it on new sites. FedDF needs a
+pool of unlabelled data at the server. Public CGM datasets can fill this role, and the same public data added to
+pooled training gave CL only a small gain. FedDF did not help the smallest public client, T1D-UOM, which suggests
+that the distilled model leans towards the large cohorts. The price of distillation is compute at the server, about
+twice the cost of a FedAvg run in our setup.
+
+New sites gained most when their own data were scarce. ABC4D, with \V{data/ABC4D/patients} people, gained more than a
+mg/dL at every horizon without any training on its data. The large public cohorts gained only at 30 minutes. At two
+hours their own models were better, most clearly for young children in SENCE. A shared model learns the average
+glucose dynamics of its clients. Long-range dynamics depend more on the local population, its age and its treatment.
+A site with enough data of its own should therefore compare a shared model with a local one before relying on it for
+long horizons. Finetuning on a few validation patients could not show a gain at ABC4D. A site needs enough data to
+check that finetuning helps.
+
+Seven days of context helped all models, and it helped the shared models most. A model with a longer input has more
+to learn, and more data lets it learn it. This suggests that richer inputs will widen the benefit of federation.
+
+The study has limits. Four of the five client cohorts are public datasets, hosted at the partner sites to mimic
+separate institutions. Only ARISES and ABC4D are private hospital data. The two small clients have
+\V{data/T1D-UOM/patients} and \V{data/ARISES/patients} people, so each rotation tested two or three people. We pooled
+the five rotations so that every person was tested once, and our confidence intervals resample both rotations and
+people. Every model trained for at most 50 rounds. \V{conv/shared/at50} of \V{conv/shared/n} federated and centralised
+runs reached their best validation score in the last round, so some models could have improved further. We report
+RMSE only. We did not study alarms for low glucose or clinical outcomes. We did not add formal privacy guarantees such
+as differential privacy or secure aggregation. Model weights can leak information about the data, and a clinical
+deployment should add such protection.
+
+Running FL between real institutions also taught practical lessons. Sites differ in hardware, schedulers and network
+rules. One site's GPU ran out of memory when another job shared it, and runs stopped until the site freed the GPU.
+Network errors between a site and the server happened several times. A system that lets sites pull work, retry and
+resume is needed for runs that last days. \todo{Decide how much of the deployment experience goes here or in the
+Supplement.}
+
+% ---------------------------------------------------------------------------
+\section*{Methods}
+
+\subsection*{Cohorts}
+
+Table~\ref{tab:data} lists the nine cohorts. ReplaceBG~\cite{aleppo2017replacebg}, WISDM~\cite{pratley2020wisdm},
+CITY~\cite{laffel2020city}, RT-CGM~\cite{jdrf2008rtcgm}, SENCE~\cite{sence_tbd} and Flair~\cite{bergenstal2021flair}
+are public trial datasets. T1D-UOM is a public UK dataset~\cite{alsuhaymi2025t1duom}. ARISES~\cite{zhu2022arises} and
+ABC4D~\cite{abc4d_nct} are clinical cohorts held at Imperial College London. \todo{Ethics statements for ARISES and
+ABC4D.}
+
+All cohorts were put on a five-minute grid. Gaps of up to 30 minutes were filled by linear interpolation and flagged.
+Longer gaps split the record. Stretches shorter than one window were dropped. In the UK cohorts, values off the
+0.1~mmol/L grid were treated as fills, not readings. Inputs are causal: a filled value never carries a later reading
+into the model input. Each cohort's people were split into five groups. In rotation $k$ ($k = 0, \dots, 4$), group $k$
+formed the test set, a fixed share of the rest formed the validation set, and the remaining people trained the model.
+So over the five rotations every person was a test person exactly once. Seeds 42 to 46 matched rotations 0 to 4.
+
+\subsection*{Forecasting model}
+
+The model is a transformer encoder-decoder after GPFormer~\cite{zhu2024gpformer}, with \V{model/params} parameters.
+It reads the last six hours of CGM at five-minute resolution. Before these, it reads up to seven days in all of
+earlier history as summary tokens: 18 hours in 15-minute bins and six days in one-hour bins. Each bin token holds the
+mean, standard deviation, minimum, maximum and change of the real readings in the bin, and the share of readings
+present. An empty bin uses a learned missing token. The model forecasts the change from the last reading at each
+of the next 24 steps (120 minutes). The six-hour model is the same without the history tokens
+(\V{model/params6h} parameters). Inputs are normalised with the mean and standard deviation of the training data of the
+model's own cohorts.
+
+\subsection*{Training}
+
+All models used Adam with a learning rate of $10^{-4}$, no weight decay and batches of 240 windows. The loss was the
+mean squared error on real target readings. Training ran in rounds for at most 50 rounds and stopped after 10 rounds
+without a better validation score. The round with the best validation score was kept. Validation pooled the
+clients' validation sets, weighted by their number of training windows. Batches were drawn without replacement from a
+stream that continued across rounds.
+
+\emph{Local.} Each cohort alone, with 500 steps per round.
+
+\emph{FedAvg.} Each round the clients ran 2,000 steps in total, shared out in proportion to their training windows.
+Each client kept its own optimiser state across rounds. The server averaged the client models, weighted by training
+windows~\cite{mcmahan2017fedavg}.
+
+\emph{FedDF.} As FedAvg, then the server distilled the five client models into the averaged model~\cite{lin2020feddf}.
+The target was the mean forecast of the client models on windows from a public pool, and the averaged model was trained
+for 5,000 steps per round to match it. The pool held \V{pool/days} patient-days from \V{pool/patients} people in
+\V{pool/nsources} public datasets that took no other part in the study~\cite{james2025brist1dpaper,
+hidalgo2024hupaucm,marling2020ohio}. \todo{Cite the other pool sources.} Its own readings were not used as labels.
+
+\emph{CL.} The five client cohorts pooled at one site, with the same 2,000 steps per round shared out by training
+windows and one optimiser for the whole run.
+
+\emph{CL + pool.} CL with the public pool added as a sixth training cohort. The pool was never used for validation or
+testing.
+
+\emph{Finetuning.} A new site trained a shared model on its own training people for up to 50 epochs of 500 steps,
+stopping after 10 epochs without improvement. The best epoch on the site's validation people was kept, and the
+starting model counted as epoch zero.
+
+\subsection*{Federated system}
+
+We built the FL system for this study. A server on a cloud machine held the run plan, the current models and the
+results. Sites pulled tasks over HTTPS: a training round for one client, a distillation step, or an evaluation. A site
+received only tasks for data it held. Imperial ran its tasks as batch jobs on its own computing cluster. Each site kept
+its raw data. Sites returned model weights and pooled scores. \todo{Describe hardware per site, the job hand-over at
+Imperial, and the failure handling, briefly.}
+
+\subsection*{Evaluation and statistics}
+
+We scored every model on the test people of its rotation, on real target readings only. The main measure is the RMSE
+at 30, 60 and 120 minutes. Persistence (the last reading carried forward) is shown as a floor. For each comparison we
+paired two models on the same test windows and pooled the five rotations. Confidence intervals come from 2,000
+bootstrap draws that resample rotations and then people within each rotation. We also report in how many of the five
+rotations the difference had the same sign.
+
+% ---------------------------------------------------------------------------
+\section*{Data availability}
+\todo{Public datasets and their access routes. ARISES and ABC4D: access through Imperial College London.}
+
+\section*{Code availability}
+\todo{Repository of the FL system and analysis code.}
+
+\section*{Acknowledgements}
+\todo{}
+
+\section*{Author contributions}
+\todo{}
+
+\section*{Competing interests}
+\todo{}
+
+\bibliographystyle{naturemag}
+\bibliography{references}
+
+% ---------------------------------------------------------------------------
+\clearpage
+\begin{table}[p]
+\centering
+\caption{\textbf{Cohorts.} Real patient-days count real CGM readings only (five minutes each). Test people per
+rotation: the size of one of the five test groups.}
+\label{tab:data}
+\small
+\begin{adjustbox}{max width=\textwidth}\begin{tabular}{llllrrr}
+\toprule
+Cohort & Role & Held at & Population & People & Patient-days & Test people per rotation \\
+\midrule
+\tabin{generated/tab_data.tex}
+\bottomrule
+\end{tabular}\end{adjustbox}
+\end{table}
+
+\begin{table}[p]
+\centering
+\caption{\textbf{Forecast error at 30 minutes.} Test RMSE in mg/dL on real targets, pooled over five rotations.
+Shared models are scored on new sites without retraining. Lowest model error in bold (persistence excluded).
+\todo{60 and 120 minutes in the Supplement: generated/tab\_rmse\_60.tex, tab\_rmse\_120.tex.}}
+\label{tab:rmse}
+\small
+\begin{adjustbox}{max width=\textwidth}\begin{tabular}{lrrrrrr}
+\toprule
+Test set & Persistence & Local & FedAvg & FedDF & CL & CL + pool \\
+\midrule
+\tabin{generated/tab_rmse_30.tex}
+\bottomrule
+\end{tabular}\end{adjustbox}
+\end{table}
+
+\begin{table}[p]
+\centering
+\caption{\textbf{Client sites: each shared model minus the site's own Local model.} RMSE difference in mg/dL with 95\%
+confidence interval. Negative means the shared model is better.}
+\label{tab:diffclient}
+\scriptsize
+\begin{adjustbox}{max width=\textwidth}\begin{tabular}{lrrrrrr}
+\toprule
+Model & ReplaceBG & WISDM & CITY & T1D-UOM & ARISES & Mean \\
+\midrule
+\tabin{generated/tab_diff_client.tex}
+\bottomrule
+\end{tabular}\end{adjustbox}
+\end{table}
+
+\begin{table}[p]
+\centering
+\caption{\textbf{New sites: each shared model, without retraining, minus the site's own Local model.} RMSE difference
+in mg/dL with 95\% confidence interval. Negative means the shared model is better.}
+\label{tab:diffnew}
+\scriptsize
+\begin{adjustbox}{max width=\textwidth}\begin{tabular}{lrrrrr}
+\toprule
+Model & ABC4D & Flair & RT-CGM & SENCE & Mean \\
+\midrule
+\tabin{generated/tab_diff_new.tex}
+\bottomrule
+\end{tabular}\end{adjustbox}
+\end{table}
+
+\begin{table}[p]
+\centering
+\caption{\textbf{Federated against centralised training.} Mean RMSE difference in mg/dL over the client sites and over
+the new sites, with 95\% confidence interval. Negative means the first model is better.}
+\label{tab:flcl}
+\scriptsize
+\begin{adjustbox}{max width=\textwidth}\begin{tabular}{lrrrrrr}
+\toprule
+ & \multicolumn{3}{c}{Client sites} & \multicolumn{3}{c}{New sites} \\
+Difference & 30 min & 60 min & 120 min & 30 min & 60 min & 120 min \\
+\midrule
+\tabin{generated/tab_fl_cl.tex}
+\bottomrule
+\end{tabular}\end{adjustbox}
+\end{table}
+
+\begin{table}[p]
+\centering
+\caption{\textbf{Seven days of context against six hours.} Each model minus the same model with six hours of context,
+mean RMSE difference in mg/dL over the client sites, with 95\% confidence interval. Negative means the longer context
+is better.}
+\label{tab:context}
+\small
+\begin{adjustbox}{max width=\textwidth}\begin{tabular}{lrrr}
+\toprule
+Model & 30 min & 60 min & 120 min \\
+\midrule
+\tabin{generated/tab_context.tex}
+\bottomrule
+\end{tabular}\end{adjustbox}
+\end{table}
+
+\end{document}
