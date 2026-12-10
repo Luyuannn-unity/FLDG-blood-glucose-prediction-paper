@@ -139,12 +139,10 @@ Setting & Value \\
 \rr Optimiser & \rr Adam~\cite{kingma2014adam}, learning rate $\V{met/lr}$, no weight decay \tabularnewline
 \rr Batch size & \rr \V{met/batch} windows \tabularnewline
 \rr Loss & \rr mean squared error over the \V{met/pred/steps} forecast steps, on real readings \tabularnewline
-\rr Rounds & \rr at most \V{met/rounds} \tabularnewline
+\rr Rounds & \rr at most 100, all runs converged before it so the compute budget does not limit model performance \tabularnewline
 \rr Early stopping & \rr after \V{met/patience} rounds without a better validation loss. The model of the best
   round is kept \tabularnewline
-\rr Validation loss & \rr on one window in \V{met/valstride} of the validation people. For a model trained on
-  several cohorts: the mean over the client sites, weighted by training windows \tabularnewline
-\rr Distillation in FedDF & \rr a new optimiser in every round, forward passes in 16-bit floating point (bfloat16)
+\rr Distillation in FedDF & \rr a new optimiser in every round, forward passes in 16-bit floating point (bfloat16) for speed
   \tabularnewline
 \rr Repeats & \rr \V{met/rotations} rotations of the test people \tabularnewline
 \bottomrule
@@ -169,9 +167,7 @@ w^{t+1} = \sum_{k=1}^{5} \frac{n_k}{n}\, w_k^{t},
 \end{equation}
 where $n_k$ is the number of training windows of client $k$ and $n$ is their sum. The average is the global model of
 the next round. Only model weights leave a client. A round had \V{met/fl/steps} optimiser steps in total, and client
-$k$ took the share $n_k/n$ of them, so every client passed over its own data at the same rate. ReplaceBG, the
-largest cohort, took \V{met/fl/steps/ReplaceBG} steps per round, and ARISES, the smallest, took
-\V{met/fl/steps/ARISES}. Each client kept its own optimiser state from round to round.
+$k$ took the share $n_k/n$ of them, so every client passed over its own data at the same rate.
 
 \emph{FedDF}~\cite{lin2020feddf} (Fig.~\ref{fig:met-train}b). FedDF adds a distillation step after the averaging. In
 this step the averaged model learns from the forecasts of the client models on public data. Each round began as a
@@ -185,15 +181,13 @@ weights as the models,
 where $f(x; w)$ is the forecast of the model with weights $w$. The averaged model was then trained for
 \V{met/distill/steps} steps to bring its own forecast $f(x; \bar{w})$ close to $\bar{y}(x)$, with the mean squared
 error as the loss. The result was the global model $w^{t+1}$, which was validated and sent to the clients. The
-readings that follow a pool window were not used, so the pool needs no targets. FedDF was proposed for
-classification~\cite{lin2020feddf}. We use the mean forecast as a regression target.
+ground truth were not used.
 
 \emph{CL and CL + pool} (Fig.~\ref{fig:met-train}c,d). These are the centralised references of the two federated
 models. In CL the five client cohorts were held in one place and trained as one dataset, with one optimiser. A round
 had \V{met/cl/steps} steps, shared between the cohorts in proportion to their training windows, so each cohort got
 the same number of steps as in FedAvg. CL + pool is CL with the public pool as a sixth training set and
-\V{met/clpool/steps} steps per round. Here the targets on the pool were its own readings. The pool was not used for
-validation.
+\V{met/clpool/steps} steps per round, so that the added public pool cohorts does not reduce the number of steps trained on the client cohorts. The pool was not used for validation.
 
 \emph{Finetuning.} A new site continued the training of a federated or centralised model on its own training people,
 for up to \V{met/ft/epochs} epochs of \V{met/ft/steps} steps. It stopped after \V{met/ft/patience} epochs without a
@@ -258,7 +252,7 @@ and copies of the four public client sites and of the public pool.
 
 
 We score the models based on the root mean square error (RMSE) in mg/dL at 30, 60 and 120 minutes. For one site it is computed over
-the test windows of all five test set rotations together.Persistence, which repeats the last real reading, is given for reference.
+the test windows of all five test set rotations together. Persistence, which repeats the last real reading, is given for reference.
 
 A difference between two models is paired. Both models were scored on the same people and the same windows in every
 rotation. Confidence intervals are 95\% percentile intervals from \V{met/boot/draws} bootstrap draws. Each draw
