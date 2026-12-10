@@ -316,6 +316,15 @@ The author runs one session per section at the same time. To keep them from over
     says the server was run by UCL, held the public pool and ran the distillation step (in the run the server
     role was two UCL machines: a rented coordination machine and the GPU machine with the pool).
 
+- 2026-12-10, author's change across sections: **the paper now puts T1D-UOM at UCL and WISDM at Newcastle.**
+  - Changed: `sections/results.tex` L17, `sections/methods.tex` L249-250, `figures/src/fig_met_sites.tex` (now
+    UCL A ReplaceBG, UCL B CITY, UCL C T1D-UOM, Newcastle WISDM, Imperial ARISES; PDF rebuilt), `HOLDER` in
+    `make_numbers.py` (`generated/tab_data.tex`). The figure description in the Methods block above is the old one.
+  - **This does not match the run.** In `real1` Newcastle's machine held T1D-UOM and the UCL machines held WISDM
+    (`redo_imperial/REAL_RUN/README.md` lines 32 and 71, and section 2 below, which is kept as the record of the
+    run). The author was told. No number depends on it. Any session that writes where a dataset was held should
+    ask the author which version to use.
+
 ### 1b. Citation checks
 
 The author checks every citation by hand. `citation_checks/` holds one file per section with every cited

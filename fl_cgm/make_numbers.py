@@ -30,7 +30,7 @@ CLIENTS = ["ReplaceBG", "WISDM", "CITY", "T1D-UOM", "ARISES"]
 NEW = ["ABC4D", "Flair", "RT-CGM", "SENCE"]
 HORIZONS = ["30", "60", "120"]
 ARMS = ["Local", "FedAvg", "FedDF", "CL", "CL + pool"]
-HOLDER = {"ReplaceBG": "UCL", "WISDM": "UCL", "CITY": "UCL", "T1D-UOM": "Newcastle", "ARISES": "Imperial",
+HOLDER = {"ReplaceBG": "UCL", "WISDM": "Newcastle", "CITY": "UCL", "T1D-UOM": "UCL", "ARISES": "Imperial",
           "ABC4D": "Imperial", "Flair": "public", "RT-CGM": "public", "SENCE": "public"}
 NOTE = {"ReplaceBG": "adults, pump", "WISDM": "adults 60 and over", "CITY": "age 14 to 24",
         "T1D-UOM": "UK, adults", "ARISES": "UK, adults", "ABC4D": "UK, adults",
