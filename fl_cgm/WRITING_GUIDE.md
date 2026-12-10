@@ -213,6 +213,32 @@ The author runs one session per section at the same time. To keep them from over
   Each section's session should change it. Take care in each sentence whether CL is meant too. In Methods, "the
   current shared model" inside FedAvg is the global model of a round: that session decides its word.
 
+- 2026-12-10, Results (second subsection, with the author):
+  - It is now "Federated learning beats local training and approaches centralised training", with two
+    sub-subsections: "Federated models beat Local models, and small sites gain most" (client sites and new sites)
+    and "FedAvg falls short of centralised training, and distillation closes the gap" (old text, not yet gone
+    through). Whether npj Digital Medicine allows a third heading level in Results is NOT checked (the guidelines
+    page asked for a sign-in). If it does not, turn the two into subsections.
+  - Author's definition: a site is small if it holds fewer than 5,000 patient-days of CGM. Small: T1D-UOM, ARISES,
+    ABC4D (549 to 3,570). Large: the other six (18,526 or more). Macros `\V{def/small/days}`, `def/small/mindays`,
+    `def/small/maxdays`, `def/large/n`, `def/large/mindays`. `make_numbers.py` fails if the grouping changes.
+  - Author's rule for Results text: quote differences without the interval (`\D{...}` or `\DA{...}`, not
+    `\DCI{...}`). The figures carry the intervals. `make_numbers.py` block 4 asserts each claim that the text makes
+    about an interval (29 of 30 client cells below zero, the tie of FedAvg at CITY at 120 min, and so on).
+  - The new-sites and finetuning subsections now repeat part of the first sub-subsection. To be settled with the
+    author when those subsections are gone through.
+
+- 2026-12-10, Results (author's correction to the first sub-subsection): two Local baselines must be kept apart.
+  - The Local models of the five CLIENT sites (the author's "held-in Local"). The first sub-subsection compares the
+    federated models with these only: at the client site itself, and at the four new sites, where a client-site
+    Local model is a model borrowed from another population.
+  - The Local models that the NEW sites trained for themselves. They belong to the later subsections (does a new
+    site gain, finetuning).
+  - New macros for the first kind at the new sites (point values, no interval): `\V{ood/<h>/<FedAvg|FedDF>/vslarge}`,
+    `vssmall`, `vsbest` (mean over the four new sites of the federated model minus the mean of the three large-site
+    Local models, of the two small-site ones, and the best of the five), each with `/abs`, and `\V{ood/wins}` of
+    `\V{ood/ncells}`.
+
 ### 1b. Citation checks
 
 The author checks every citation by hand. `citation_checks/` holds one file per section with every cited

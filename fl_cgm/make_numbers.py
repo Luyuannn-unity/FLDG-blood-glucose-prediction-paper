@@ -511,6 +511,72 @@ def main():
     M.put("l100/maxabs/site", worst[1])
     M.put("l100/maxabs/h", worst[2])
 
+    # --- Results session (2026-12-10), block 4: small and large sites, and checks behind "federated beats Local".
+    # Author's definition: a site is small if it holds fewer than 5,000 patient-days of real CGM.
+    small_days = 5000
+    days = {}
+    for c in CLIENTS + NEW:
+        b = json.loads((REDO / "data" / "cohorts" / c / "build_stats.json").read_text(encoding="utf-8"))
+        days[c] = sum(b[s]["real_patient_days"] for s in ("train", "val", "test"))
+    small = [c for c in CLIENTS + NEW if days[c] < small_days]
+    assert small == ["T1D-UOM", "ARISES", "ABC4D"], small       # the figures and the text name these three
+    M.put("def/small/days", comma(small_days))
+    M.put("def/small/n", str(len(small)))
+    M.put("def/large/n", str(len(days) - len(small)))
+    M.put("def/small/mindays", comma(round(min(days[c] for c in small))))
+    M.put("def/small/maxdays", comma(round(max(days[c] for c in small))))
+    M.put("def/large/mindays", comma(round(min(v for c, v in days.items() if c not in small))))
+    big3 = [j["rmse"][f"30|Local|{c}"] for c in ("ReplaceBG", "WISDM", "CITY")]
+    M.put("fl/big3/local30/min", mm(min(big3)))
+    M.put("fl/big3/local30/max", mm(max(big3)))
+    fed = ["FedAvg", "FedDF"]
+    # client sites: (model, site, horizon) cells where the interval of "model minus Local" lies below zero
+    cl = {(a, r[0], h): r for h in HORIZONS for a in fed for r in j["diff"]["client_vs_local"][h][f"{a} - Local"]
+          if r[0] != "mean"}
+    notsig = sorted(k for k, r in cl.items() if not r[3] < 0)
+    assert notsig == [("FedAvg", "CITY", "120")], notsig         # the text names this one tie
+    assert all(r[1] < 0 for r in cl.values())
+    M.put("fl/client/ncells", str(len(cl)))
+    M.put("fl/client/sig", str(len(cl) - len(notsig)))
+    # the text also says: at ABC4D both federated models beat Local at every horizon as they are, FedAvg ties with
+    # Local at the large new sites at 30 min, both are worse at 120 min, and after finetuning both beat Local at
+    # every large new site and horizon
+    assert all(r[3] < 0 for h in HORIZONS for a in fed for r in j["diff"]["new_vs_local"][h][f"{a} - Local"]
+               if r[0] == "ABC4D")
+    pub = {(a, h): {r[0]: r for r in j["diff"]["new_vs_local_pub"][h][f"{a} - Local"]}["mean"]
+           for a in fed for h in HORIZONS}
+    assert pub[("FedDF", "30")][3] < 0 and pub[("FedAvg", "30")][2] < 0 < pub[("FedAvg", "30")][3]
+    assert pub[("FedAvg", "120")][2] > 0 and pub[("FedDF", "120")][2] > 0
+    assert all(rf[f"{h}|{a} ft - Local|{s}"][2] < 0 for h in HORIZONS for a in fed for s in ft_sites + ["mean"])
+
+    # Federated models against the Local models of the client sites, scored at the four new sites (point values:
+    # differences of pooled RMSE). Keys ood/<h>/<model>/vslarge|vssmall|vsbest: mean over the four new sites of
+    # the federated model minus the mean of the three large-site Local models, of the two small-site ones, and
+    # minus the best of the five. ood/wins of ood/ncells: comparisons with a lower error for the federated model.
+    large_c = [c for c in CLIENTS if c not in small]
+    small_c = [c for c in CLIENTS if c in small]
+    assert large_c == ["ReplaceBG", "WISDM", "CITY"] and small_c == ["T1D-UOM", "ARISES"]
+    wins = ncells = 0
+    for h in HORIZONS:
+        for a in fed:
+            acc = {"vslarge": [], "vssmall": [], "vsbest": []}
+            for s in NEW:
+                fa = j["rmse"][f"{h}|{a}|{s}"]
+                loc = {c: j["rmse"][f"{h}|Local {c}|{s}"] for c in CLIENTS}
+                wins += sum(fa < v for v in loc.values())
+                ncells += len(loc)
+                acc["vslarge"].append(fa - sum(loc[c] for c in large_c) / len(large_c))
+                acc["vssmall"].append(fa - sum(loc[c] for c in small_c) / len(small_c))
+                acc["vsbest"].append(fa - min(loc.values()))
+                # the interval of "federated minus the best of the five" lies below zero (the text says "lost")
+                assert j["single"][h][s]["stats"][f"{a} - best"][2] < 0, (h, a, s)
+            for k2, v in acc.items():
+                M.put(f"ood/{h}/{a}/{k2}", mm(sum(v) / len(v), True))
+                M.put(f"ood/{h}/{a}/{k2}/abs", mm(abs(sum(v) / len(v))))
+    assert wins == ncells, (wins, ncells)       # the text says "each of the five ... at every new site and horizon"
+    M.put("ood/wins", str(wins))
+    M.put("ood/ncells", str(ncells))
+
     methods_block(M, j)          # Methods session: met/... keys and generated/tab_met_data.tex
 
     (OUT / "numbers.tex").write_text(

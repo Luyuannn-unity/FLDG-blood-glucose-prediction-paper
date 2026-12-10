@@ -17,17 +17,25 @@ sites gained the most. Federated averaging fell short of centralised training, a
 the gap. At new sites the shared models helped where data were scarce and horizons were short, and they did not beat
 a large site's own model at two hours. A longer context helped the shared models more than the single-site models.
 
-The size of the gain followed the size of the site. At the three large client sites FedDF lowered the 30-minute error
-by \DA{client_vs_local_big3/30/FedDFvsLocal/mean}~mg/dL, against errors of \R{30/Local/WISDM} to
-\R{30/Local/CITY}~mg/dL for the Local models. This gain held in every test rotation, but it is small, and we do not
-claim that it would change care. At the two small client sites the gain was
-\DA{client_vs_local/30/FedDFvsLocal/T1D-UOM} and \DA{client_vs_local/30/FedDFvsLocal/ARISES}~mg/dL. A model trained on
-a dozen people overfits within a few rounds. The case for FL in glucose forecasting therefore rests on small sites,
-and many clinical cohorts are small. A large site loses nothing by joining, and its data are what a small site gains
-from. A small site could instead borrow the Local model of one large site. The shared models beat that option too, so
-training together adds more than access to one large cohort. Sun et al.\ found that a federated model beat models
-trained on local data in a study with simulated subjects~\cite{sun2025multicontinental}. Our results agree, and they
-add that with clinical data the benefit is uneven.
+% Finding 1 (author's plan, 2026-12-10): FL against training alone, for a site's own patients and for patients from
+% other sites. Small sites gain most. No intervals in the text (author).
+A clinic that joined the federation got a better model than it could train alone, in two ways. The first is for its
+own patients. At every client site, both federated models had a lower error than the site's Local model at 30 and 60
+minutes, in all five test rotations. The same held at two hours, except that FedAvg tied with Local at CITY. The gain
+followed the size of the site. At the three large sites it was \DA{client_vs_local_big3/30/FedAvgvsLocal/mean}~mg/dL
+with FedAvg and \DA{client_vs_local_big3/30/FedDFvsLocal/mean} with FedDF at 30 minutes, which is small against Local
+errors of \R{30/Local/WISDM} to \R{30/Local/CITY}~mg/dL. At T1D-UOM and ARISES, with \V{data/T1D-UOM/patients} and
+\V{data/ARISES/patients} people, FedDF lowered the error by \DA{client_vs_local/30/FedDFvsLocal/T1D-UOM} and
+\DA{client_vs_local/30/FedDFvsLocal/ARISES}~mg/dL. A cohort of a dozen people is too small to train such a model
+alone. The second is for patients from other sites. At the four new sites, both federated models had a lower error
+than the Local model of any single client site, at every horizon. Against the best of those five models, the
+30-minute error at the three large new sites was lower by \DA{single/30/FedAvgvsbest/pubmean}~mg/dL with FedAvg and
+\DA{single/30/FedDFvsbest/pubmean} with FedDF. The Local models of the two small sites transferred worst
+(Table~\ref{tab:res-master}), so the small sites gained the most here too. For a clinic, joining a federation instead
+of training alone therefore gives better forecasts for its own patients, and a model that generalises better to
+patients from other sites. Sun et al.\ found that a federated model beat models trained on local data in a study with
+simulated subjects~\cite{sun2025multicontinental}. Our results agree for clinical data, and they add that the benefit
+depends on the size of the site.
 
 FedAvg fell short of CL at every client site. The gap was widest at CITY, a cohort of teenagers and young adults
 (\DCI{client_vs_cl/30/FedAvgvsCL/CITY}~mg/dL at 30 minutes). This fits what is known about averaging. When sites

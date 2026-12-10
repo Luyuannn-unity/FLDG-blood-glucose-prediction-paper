@@ -6,9 +6,13 @@ All five references below were already checked for the Introduction (`introducti
 today. Each entry copies the earlier quote and says so. The fit grade is for the Discussion sentence, which is not
 the same sentence as in the Introduction.
 
-## Paragraph 2 (who gains)
+**2026-12-10:** paragraph 2 was rewritten with the author (finding 1: FL against training alone). Its entries below
+have the new line numbers. Paragraphs 3 to 7 are not rewritten yet: their text now sits 8 lines lower than the line
+numbers given here. They get new numbers when each is rewritten.
 
-### 1. L28-29  "Sun et al. found that a federated model beat models trained on local data in a study with simulated subjects."
+## Paragraph 2 (finding 1: FL against training alone)
+
+### 1. L36-38  "Sun et al. found that a federated model beat models trained on local data in a study with simulated subjects. Our results agree for clinical data, and they add that the benefit depends on the size of the site."
 
 **[sun2025multicontinental]** Sun et al., IEEE Global Blockchain Conference 2025. https://doi.org/10.1109/GBC60041.2025.11134459 (read at https://arxiv.org/abs/2410.17933 v3)
 - Carries: the federated model beat local models. The subjects were simulated.
@@ -57,8 +61,8 @@ the same sentence as in the Introduction.
 
 | Line | Sentence | Note |
 |---|---|---|
-| L24-25 | "A model trained on a dozen people overfits within a few rounds." | Our own result (below). Worded as a general fact. |
-| L25-26 | "... and many clinical cohorts are small." | No source. The Introduction supports it with our own three UK cohorts. |
+| L29-30 | "A cohort of a dozen people is too small to train such a model alone." | Our own result (below), for this model design. Worded as a general fact. |
+| L34-36 | "For a clinic, joining a federation instead of training alone therefore gives better forecasts for its own patients, and a model that generalises better to patients from other sites." | Our reading of our own results (below). The second half rests on the single-site Local models scored at the four new sites, not on a clinic that used its model elsewhere. |
 | L48-50 | "A likely reason for the pattern is that a short forecast follows the recent trend of the sensor signal, which behaves alike in everyone. A two-hour forecast depends on meals, insulin and daily routine, which differ between populations." | Our reading, not tested. A source on what drives glucose over two hours would help. |
 | L47 | "The loss was clearest at SENCE, a cohort of children aged two to seven. No client cohort held children this young." | Ages from `redo_imperial/REAL_RUN.md` section 2: SENCE 2 to 7, ReplaceBG 19 to 78, WISDM 60 and over, CITY 14 to 24. T1D-UOM and ARISES not checked (TODO in the text). |
 | L59-62 | The two possible reasons for the context finding. | Our reading, not tested. Said so in the text. |
@@ -74,11 +78,13 @@ File: `redo_imperial/results_runs_fl_real1/summary_real1.md` unless said. All nu
 |---|---|---|
 | L15-16 | A site that joined got a better model. Smallest sites gained most | lines 52-79. Exception: FedAvg tied with Local at CITY at 120 min (line 76) |
 | L17-18 | Shared models did not beat a large new site's own model at two hours | lines 188-195 |
-| L20-22 | FedDF gain at the three large client sites, Local errors | lines 110-119, 26 |
-| L22 | "This gain held in every test rotation" | line 119, 5/5 |
-| L23-24 | Gains at T1D-UOM and ARISES | line 61 |
-| L24-25 | Small-cohort Local models overfit early | lines 524, 530 (best round 1 to 6) |
-| L27-28 | Shared models beat the borrowed Local model of one large site | lines 302-388 (ARISES and ABC4D, with intervals). At Flair, RT-CGM and SENCE point values only (Results, new sites) |
+| L23-24 | FedAvg and FedDF below Local at every client site at 30 and 60 min, in all five rotations. At 120 min FedAvg ties at CITY | Checked 2026-12-10 in `generated/numbers.tex`, keys `d/client_vs_local/<h>/FedAvgvsLocal/<site>` and `.../FedDFvsLocal/<site>`: all 5/5 with the interval below zero, except FedAvg at CITY at 120 min (-0.02 [-0.16, +0.12], 4/5) |
+| L25-27 | Gain at the three large client sites with FedAvg and FedDF, Local errors | lines 110-119, 26 (0.17 and 0.56. Local 18.57 at WISDM to 23.55 at CITY) |
+| L27-29 | FedDF gain at T1D-UOM and ARISES | line 61 (2.00 and 4.20) |
+| L29-30 | A dozen people are too few to train this model alone | lines 524, 530 (Local best round 1 to 6, then worse) |
+| L30-31 | Both federated models below every single client-site Local model at the four new sites, at every horizon | Keys `single/FedAvg/sigbest` and `single/FedDF/sigbest`: 12 of 12 cases each with the interval below zero (4 sites x 3 horizons), against the best of the five chosen on test |
+| L31-33 | Federated minus the best single-site model at the three large new sites, 30 min | Keys `d/single/30/FedAvgvsbest/pubmean` (0.23) and `d/single/30/FedDFvsbest/pubmean` (0.59) |
+| L33-34 | The Local models of the two small sites transferred worst | Keys `d/single/30/Local<cohort>vsLocal/pubmean`: T1D-UOM +3.00 and ARISES +3.26 against +0.36 to +0.40 for the three large cohorts |
 | L32-33 | FedAvg short of CL at every client site, widest at CITY | line 203 |
 | L37-38 | Pool as training data adds little to CL | line 206 |
 | L40 | Distillation "about doubled the compute" | lines 516-517 (5.2 to 6.0 against 9.8 to 11.8 task-hours) |

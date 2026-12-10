@@ -31,10 +31,14 @@ mean square error (RMSE) in mg/dL at 30, 60 and 120 minutes, pooled over the 5 r
 Table~\ref{tab:res-master} gives the RMSE of every model at every site. The figures show the same results as
 differences from each site's own Local model, with 95\% confidence intervals.
 
-\subsection*{Client sites gain from joining, and distillation closes the gap to centralised training}
+\subsection*{Federated learning beats local training and approaches centralised training}
 
-Figure~\ref{fig:res-client} places the federated models and their centralised references against the Local model of the same site. Zero is the Local
-model, and a point to the left of zero is a better model.
+% Two sub-subsections (author, 2026-12-10). The first: federated against the Local models of the CLIENT sites
+% (the author's "held-in Local"), scored at the client sites and at the new sites. The Local models of the new
+% sites are a different baseline and belong to the later subsections. The second: federated against centralised.
+% No intervals in the text of the first one (author): the figures carry them.
+Figure~\ref{fig:res-client} places the federated models and their centralised references against the Local model of
+the same site. Zero is the Local model, and a point to the left of zero is a better model.
 
 \begin{figure}[tb]
 \centering
@@ -46,16 +50,49 @@ are their centralised partners. The two blocks have different scales.}
 \label{fig:res-client}
 \end{figure}
 
-FedAvg and CL, the pair without the public pool, both beat Local at every client site at 30 minutes, in all five test
-rotations. The gain depended on the size of the cohort. Over the three large cohorts, FedAvg minus Local was
-\DCI{client_vs_local_big3/30/FedAvgvsLocal/mean}~mg/dL and CL minus Local was
-\DCI{client_vs_local_big3/30/CLvsLocal/mean}. The two small cohorts gained far more. For FedAvg the difference was
-\DCI{client_vs_local/30/FedAvgvsLocal/T1D-UOM}~mg/dL at T1D-UOM (\V{data/T1D-UOM/patients} people) and
-\DCI{client_vs_local/30/FedAvgvsLocal/ARISES} at ARISES (\V{data/ARISES/patients} people). A Local model on ARISES
-reached its best validation score by round \V{conv/LocalLCARISES/max} of 50 in every rotation and then got worse. The
-cohort is too small to train a model alone.
+\subsubsection*{Federated models beat the Local models of the client sites, most clearly for small sites}
 
-Within this pair, FedAvg stopped short of CL at every client site. Averaged over the five, its error was
+Here a Local model means the Local model of a client site. We compare it with the federated models in two places: at
+its own site, and at the four new sites, where no model had trained. The Local models that the new sites trained for
+themselves are a different baseline, and we turn to them in the next section.
+
+The gain from FL depended on how much data a site had, so we group the sites by size. We call a site small if it
+holds fewer than \V{def/small/days} patient-days of CGM. T1D-UOM, ARISES and ABC4D are small, with
+\V{def/small/mindays} to \V{def/small/maxdays} patient-days. The other \V{def/large/n} sites are large, with
+\V{def/large/mindays} patient-days or more.
+
+At the client sites, FedAvg and FedDF had a lower error than Local in \V{fl/client/sig} of the \V{fl/client/ncells}
+combinations of model, site and horizon (Fig.~\ref{fig:res-client}). The one exception was FedAvg at CITY at 120
+minutes, which tied with Local. At the three large client sites the gain was small. Averaged over them, FedAvg lowered
+the 30-minute error by \DA{client_vs_local_big3/30/FedAvgvsLocal/mean}~mg/dL and FedDF by
+\DA{client_vs_local_big3/30/FedDFvsLocal/mean}, where the Local models had errors of \V{fl/big3/local30/min} to
+\V{fl/big3/local30/max}~mg/dL. The two small client sites gained several times more. FedAvg lowered the error by
+\DA{client_vs_local/30/FedAvgvsLocal/T1D-UOM}~mg/dL at T1D-UOM and by \DA{client_vs_local/30/FedAvgvsLocal/ARISES} at
+ARISES. FedDF lowered it by \DA{client_vs_local/30/FedDFvsLocal/T1D-UOM} and
+\DA{client_vs_local/30/FedDFvsLocal/ARISES}. The gains were of similar size at 60 and 120 minutes. A small site cannot
+train a good model alone. The Local model of ARISES reached its best validation score by round
+\V{conv/LocalLCARISES/max} of \V{met/rounds} in every rotation and then got worse.
+
+The federated models also generalised better to the new sites. There, FedAvg and FedDF had a lower error than each of
+the five Local models at every new site and horizon (\V{ood/wins} of \V{ood/ncells} comparisons,
+Table~\ref{tab:res-master}). Size mattered here too. Against the Local models of the three large client sites, FedAvg
+lowered the 30-minute error by \V{ood/30/FedAvg/vslarge/abs}~mg/dL and FedDF by \V{ood/30/FedDF/vslarge/abs}, averaged
+over the four new sites. Against the Local models of the two small client sites, the gain was
+\V{ood/30/FedAvg/vssmall/abs} and \V{ood/30/FedDF/vssmall/abs}~mg/dL. Even the best of the five Local models at each
+new site, chosen on the test data, had a higher error than both federated models at every new site and horizon. The
+gap to the best one was \V{ood/30/FedAvg/vsbest/abs}~mg/dL for FedAvg and \V{ood/30/FedDF/vsbest/abs} for FedDF at 30
+minutes, and \V{ood/120/FedAvg/vsbest/abs} and \V{ood/120/FedDF/vsbest/abs} at 120 minutes.
+
+Every Local model trained for at most \V{met/rounds} rounds. Some seven-day Local models of the six large public
+cohorts had not stopped early by then. We continued these \V{l100/n} runs for up to 100 rounds. All of them stopped by
+round \V{l100/roundsmax}, and \V{l100/kept50} kept their \V{met/rounds}-round model. The test error of a Local model
+changed by \V{l100/maxabs}~mg/dL at most (\V{l100/maxabs/site}, \V{l100/maxabs/h} minutes). We therefore compare with
+the \V{met/rounds}-round Local models throughout.
+
+\subsubsection*{FedAvg falls short of centralised training, and distillation closes the gap}
+
+% Not yet gone through with the author: the text below is the earlier draft, and it still carries intervals.
+FedAvg and CL are the pair without the public pool. FedAvg stopped short of CL at every client site. Averaged over the five, its error was
 \DCI{client_vs_cl/30/FedAvgvsCL/mean}~mg/dL higher. The gap was widest at CITY
 (\DCI{client_vs_cl/30/FedAvgvsCL/CITY}~mg/dL).
 
@@ -66,17 +103,10 @@ FedAvg by \DA{client_vs_cl/30/FedDFvsFedAvg/mean}~mg/dL, in \DK{client_vs_cl/30/
 matched CL itself (\DCI{client_vs_cl/30/FedDFvsCL/mean}~mg/dL). The pool as extra training data explains little of
 this. Added to CL, it changed the error by \DCI{client_vs_cl/30/CLpoolvsCL/mean}~mg/dL.
 
-The same order held at 60 and 120 minutes, with these exceptions. FedAvg tied with Local at CITY at 120 minutes
-(\DCI{client_vs_local/120/FedAvgvsLocal/CITY}~mg/dL). FedDF fell slightly behind CL + pool at 120 minutes
+The same order held at 60 and 120 minutes, with these exceptions. FedDF fell slightly behind CL + pool at 120 minutes
 (\DCI{client_vs_cl/120/FedDFvsCLpool/mean}~mg/dL). At T1D-UOM, the smallest public client, distillation did not help:
 FedDF minus FedAvg was \DCI{client_vs_cl/30/FedDFvsFedAvg/T1D-UOM}~mg/dL at 30 minutes. Distillation roughly doubled
 the compute per run (\V{conv/FedDFLC/hours} task-hours against \V{conv/FedAvgLC/hours} for FedAvg).
-
-Every Local model trained for at most \V{met/rounds} rounds. Some seven-day Local models of the six large public
-cohorts had not stopped early by then. We continued these \V{l100/n} runs for up to 100 rounds. All of them stopped by
-round \V{l100/roundsmax}, and \V{l100/kept50} kept their \V{met/rounds}-round model. The test error of a Local model
-changed by \V{l100/maxabs}~mg/dL at most (\V{l100/maxabs/site}, \V{l100/maxabs/h} minutes). We therefore compare with
-the \V{met/rounds}-round Local models throughout.
 
 \subsection*{New sites gain most where data are scarce and horizons are short}
 
