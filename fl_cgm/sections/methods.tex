@@ -41,7 +41,7 @@ five cohorts that trained the federated models. The \emph{new sites} are four co
 training, so they show how a model works on a population it has not seen. The \emph{public pool} is CGM data from
 \V{pool/nsources} further datasets, with \V{pool/days} patient-days from \V{pool/patients} people. FedDF used
 it for distillation and CL + pool used it as extra training data. It has no validation or test people. The models
-read CGM only. They did not use insulin, meals or activity.
+read CGM only.
 
 This study is a secondary analysis of data that were de-identified before we received them. It was approved by the
 University College London Institute of Health Informatics Local Research Ethics Committee (Project ID 1665).
@@ -68,15 +68,14 @@ Dataset & Group & Population & People & Patient-days & Test / validation people 
 \subsection*{Preprocessing and splits}
 
 All datasets went through the same steps. CGM records were put on a \V{met/grid/min}-minute grid. Gaps of up to
-\V{met/gap/min} minutes were filled by linear interpolation. A longer gap split the record. Stretches of more than
-one hour that sat at a sensor limit or on a straight line were cut out. Stretches shorter than \V{met/minlen/hours}
+\V{met/gap/min} minutes were filled by linear interpolation. A longer gap split the record. Stretches shorter than \V{met/minlen/hours}
 hours were dropped.
 
 A window is \V{met/win/hours} hours of consecutive grid points from one person: \V{met/ctx/hours} hours of context and
 the \V{met/pred/min} minutes to forecast. The loss is only calculated on targets that are real readings, not filled
 values.
 
-The people of each cohort were dealt at random into five groups of near-equal size. We ran each experiment five
+The people of each cohort were split at random into five groups of near-equal size. We ran each experiment five
 times. In rotation $k$, group $k$ was the test set. The validation set was taken from the next group, and its size
 is given in Table~\ref{tab:met-data}. The remaining people formed the training set.
 
@@ -85,14 +84,13 @@ that trained the model. The same normalisation was used for inference and finetu
 
 \subsection*{Forecasting model}
 
-The model is a transformer~\cite{vaswani2017attention} with an encoder and a decoder, similar to
+The model is a transformer with an encoder and a decoder, similar to
 GPFormer~\cite{zhu2024gpformer} (Fig.~\ref{fig:met-model}, Table~\ref{tab:met-settings}). It reads up to seven days
 of CGM from one person and returns the next \V{met/pred/min} minutes in one pass. The last \V{met/ctx/hours} hours
-enter as single readings. The time before that enters as \V{met/hist/tokens} history tokens, each a summary of one
+enter as individual readings. The time before that enters as \V{met/hist/tokens} history tokens, each a summary of one
 bin of \V{met/hist/min1} or \V{met/hist/min2} minutes. A bin with no reading gets a learned vector, so the model also
 works for a person with less than seven days of earlier data. The model predicts the change from the last real
-reading, and that reading is added back. The six-hour model of the context comparison is the same model without the
-history tokens, trained and tested on the same windows.
+reading.
 
 \begin{figure}[tbp]
 \centering
@@ -230,7 +228,7 @@ Model & Trained on & Steps per round & Optimiser state \\
 \rr FedAvg & \rr The five client sites, each on its own data & \rr \V{met/fl/steps}, split by training windows &
   \rr One per client, kept across rounds \tabularnewline
 \addlinespace
-\rr FedDF & \rr As FedAvg, then distillation on the public pool &
+\rr FedDF & \rr As FedAvg, then distillation on the public pool after aggregation each round &
   \rr As FedAvg, then \V{met/distill/steps} on the public pool &
   \rr Clients as FedAvg. New for each distillation \tabularnewline
 \addlinespace
@@ -257,18 +255,12 @@ the four public client sites and of the public pool. The distillation step of Fe
 
 \subsection*{Evaluation and statistics}
 
-Each model was scored on the test people of its rotation, on every window, and only where the target reading was
-real. The seven-day federated and centralised models and the local models of the five client sites were scored at all
-nine sites. The local model of a new site was scored at that site only. The six-hour models were scored only at the
-sites they were trained on.
 
-The measure is the root mean square error (RMSE) in mg/dL at 30, 60 and 120 minutes. For one site it is computed over
-the test windows of all five rotations together, so every person of the cohort counts once. A mean over sites is the
-plain mean of the site values. Persistence, which repeats the last real reading, is given for reference.
+We score the models based on the root mean square error (RMSE) in mg/dL at 30, 60 and 120 minutes. For one site it is computed over
+the test windows of all five test set rotations together.Persistence, which repeats the last real reading, is given for reference.
 
 A difference between two models is paired. Both models were scored on the same people and the same windows in every
 rotation. Confidence intervals are 95\% percentile intervals from \V{met/boot/draws} bootstrap draws. Each draw
 resamples the five rotations with replacement, and then the test people within each drawn rotation. So an interval
 reflects both the choice of people and the repeat of the training. Where a new site is compared with the best of the
-five client-site local models, the best model was chosen on the test people and chosen again in every draw. We did
-not adjust the intervals for the number of comparisons.
+five client-site local models, the best model was chosen on the test people and chosen again in every draw.
