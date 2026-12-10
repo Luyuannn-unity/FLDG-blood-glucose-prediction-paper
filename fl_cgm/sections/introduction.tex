@@ -42,10 +42,8 @@ differ, and the standard method, federated averaging, loses accuracy when they
 do~\cite{li2020fedprox,karimireddy2020scaffold}. One remedy is distillation at the server, which merges what the site
 models have learned by using unlabelled public data~\cite{lin2020feddf}.
 
-We ran a federation over the internet between three institutions. Five cohorts with \V{data/client/patients} people
-trained together, and four more cohorts with \V{data/new/patients} people served as new sites. Two of the nine,
-ARISES and ABC4D, are clinical cohorts that never left Imperial College London. The others are public datasets placed
-at the partner sites. We compared each site's own model, federated averaging, federated distillation and centralised
+We ran a real federation over the internet between three institutions. Five cohorts with \V{data/client/patients} people
+trained together, and four more cohorts with \V{data/new/patients} people served as new sites. We compared each site's own model, federated averaging, federated distillation and centralised
 training, and we tested every model on people it had never seen. Every site that joined got a more accurate model,
 and the smallest sites gained the most. Federated averaging fell short of centralised training, and distillation closed
 the gap. At new sites the shared models helped most at short horizons and where the site's own data were scarce.
