@@ -67,31 +67,20 @@ Dataset & Role & Used at & Population & People & Patient-days & Test / validatio
 All datasets went through the same steps. CGM records were put on a \V{met/grid/min}-minute grid. Gaps of up to
 \V{met/gap/min} minutes were filled by linear interpolation, and the filled values were flagged. A longer gap split the
 record. Stretches of more than one hour that sat at a sensor limit or on a straight line were cut out. Stretches
-shorter than \V{met/minlen/hours} hours were dropped. ARISES, ABC4D and T1D-UOM were recorded in mmol/L to one decimal
-place. A value off that grid is not a sensor reading, so we treated it as filled. We count data in real patient-days,
-which is the number of real readings times five minutes.
+shorter than \V{met/minlen/hours} hours were dropped.
 
 A window is \V{met/win/hours} hours of consecutive grid points from one person: \V{met/ctx/hours} hours of context and
-the \V{met/pred/min} minutes to forecast. We used every such window, one step apart, for training and for testing.
-Filled values can appear in the input. The loss, model selection and all test scores use only targets that are real
-readings. Inputs are causal. Interpolation across a gap uses the reading after the gap, which is not known when the
-forecast starts inside the gap. So each context value after the last real reading of the context was set to that
-reading.
+the \V{met/pred/min} minutes to forecast. The loss is only calculated on targets that are real
+readings.
 
-The people of each cohort were dealt at random into five groups of near-equal size. People with a
-15-minute sensor were dealt first, so that no group held only such people. In rotation $k$, group $k$ was the test
-set. The validation set was taken from the next group, and its size is given in Table~\ref{tab:met-data}. The
-remaining people formed the training set. The random seed of a training was tied to its rotation (seeds
-\V{met/seeds}), so the five repeats differ in both the people and the random draws.
+The people of each cohort were dealt at random into five groups of near-equal size. We run each experiment 5 times and in rotation $k$, group $k$ was the test set. The validation set was taken from the next group, and its size is given in Table~\ref{tab:met-data}. The
+remaining people formed the training set.
 
-CGM values were standardised. A shared model used the mean and standard deviation of the real training readings of
-the five client cohorts together. Each site computed the count, the sum and the sum of squares of its own training
-readings, and the server combined them. A Local model used the values of its own cohort. A finetuned model kept the
-values of the model it started from.
+CGM values were normalised based on the real readings of the data that trained it, to 0 mean and unit variance. The same normalisation is used for inference and finetuning.
 
 \subsection*{Forecasting model}
 
-The model is a transformer~\cite{vaswani2017attention} with an encoder and a decoder, after
+The model is a transformer~\cite{vaswani2017attention} with an encoder and a decoder, similar to
 GPFormer~\cite{zhu2024gpformer}. It has \V{met/model/elayers} encoder layers, \V{met/model/dlayers} decoder layer, a
 width of \V{met/model/dmodel}, \V{met/model/heads} attention heads and a dropout rate of \V{met/model/dropout}. The
 encoder reads the \V{met/ctx/steps} readings of the context with their time of day. The decoder is given the last
