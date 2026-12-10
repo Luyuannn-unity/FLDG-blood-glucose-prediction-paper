@@ -125,6 +125,75 @@ The author runs one session per section at the same time. To keep them from over
   - Build without perl: `latexmk` fails on this PC (MiKTeX finds no perl). Use `pdflatex -jobname=build_<section>
     main.tex`, `bibtex build_<section>`, then `pdflatex` twice.
 
+- 2026-12-10, runs (for Results and Discussion): the finetune experiment `realft` is done. Numbers:
+  `redo_imperial/results_runs_fl_realft/summary_realft.md` and `realft.json` (`investigation/realft_analysis.py`,
+  5 rotations, test RMSE on real targets, CIs over rotations then patients). Mean of Flair, RT-CGM, SENCE at
+  30 / 60 / 120 min, finetuned minus the site's own Local: FedAvg -0.38 / -0.36 / -0.31, FedDF -0.70 / -0.69 /
+  -0.59, CL -0.59 / -0.59 / -0.51, CL + pool -0.62 / -0.62 / -0.55. Not yet in `make_numbers.py`: no macros exist
+  for it. Limits to state: 5 of 60 finetunes ran to the 50-epoch cap (FedAvg on RT-CGM at 4 seeds, FedAvg on
+  SENCE at 1), and the Local models it is compared with are being extended to 100 rounds (`expLC100`,
+  `real_local100`, running), so "minus Local" may move a little. ABC4D was not finetuned here (real1 did that:
+  all 15 kept the start model).
+
+- 2026-12-10, runs (for Results and Discussion): the 100-round check of the 7-day Local models is done. Numbers:
+  `redo_imperial/results_runs_fl_real_local100/summary_local100.md` and `local100.json`
+  (`investigation/local100_analysis.py`). 23 Local runs that had used all 50 rounds were continued with patience
+  5. All stopped by round 63 and 10 kept their 50-round model. Test RMSE on real targets, 100 minus 50 rounds, at
+  30 / 60 / 120 min: mean of ReplaceBG, WISDM, CITY -0.02 / -0.02 / -0.01, mean of Flair, RT-CGM, SENCE -0.02 /
+  -0.02 / -0.01, and 0.05 at most at one site (RT-CGM, 30 min). No comparison with Local changes sign. One interval on a mean now touches 0: FedDF zero-shot minus Local at the new sites at 60 min, -0.11 [-0.20, -0.01] with the 50-round Locals, -0.09 [-0.18, +0.00] with the 100-round ones. So the
+  paper can keep the 50-round Locals and state this check in one sentence. This replaces the "may move a little"
+  caveat in the note above. Not yet in `make_numbers.py`.
+
+- 2026-12-10, for Methods (author: say the Local models were trained to convergence). What holds: the 7-day
+  Locals did (the check above), and every Imperial Local stopped early (ARISES after 11 to 15 rounds, ABC4D
+  after 18 to 26). What is not shown: the 6-h Locals were not extended, and 8 of the 20 at ReplaceBG, WISDM,
+  CITY and T1D-UOM ran all 50 rounds (ReplaceBG seeds 42 to 45, WISDM seeds 42, 43, 44, 46. Best round 50 for
+  ReplaceBG seeds 43 and 44). The reported Local numbers are the 50-round ones, so do not write a bare
+  "until convergence". Suggested sentence after `sections/methods.tex` line 120, numbers as macros: "The
+  7-day Local models that used all 50 rounds were trained on, for up to 100 rounds. All stopped by round 63
+  and their test error changed by at most 0.05 mg/dL." Not yet agreed with the author.
+
+- 2026-12-10, Results (finetunes added; author: use the 50-round Local models as the comparison):
+  - New subsection after the new-sites one: "After finetuning, shared models beat Local at the large new sites at
+    every horizon", with Figure `fig:res-ft` (`figures/fig_res_ft.pdf`: each shared model before and after
+    finetuning at Flair, RT-CGM, SENCE, against the site's own Local). The context figure is now the fourth figure.
+  - `tab:res-master` has a new group of four rows, "Shared models, finetuned at the new site". Values only in the
+    new-site columns. At ABC4D they repeat the shared model (every finetune there kept the start model).
+  - The 100-round check of the Local models is stated once, at the end of the client-sites subsection. All numbers
+    in the paper stay with the 50-round Local models.
+  - New macros (`make_numbers.py`, Results block 3): `\V{ftrmse/<h>/<model>/<site>}` (models `Local`, `FedAvgzs`,
+    `FedAvgft`, `CLpoolft`, ...; sites Flair, RT-CGM, SENCE, mean), `\DCI{ft/<h>/<label>/<site>}` (labels such as
+    `FedDFftvsLocal`, `FedDFftvsFedDFzs`, `FedDFftvsCLpoolft`, `FedAvgftvsCLft`), `\V{ft/new/n}`, `ft/new/atcap`,
+    `ft/new/keptstart`, `ft/new/gain/all5`, `ft/new/vsLocal/sig`, `ft/new/ncells`, and for the 100-round check
+    `\DCI{l100/<h>/Local100vsLocal50/<site>}` (sites incl. `client`, `new`), `\V{l100/n}`, `l100/roundsmax`,
+    `l100/kept50`, `l100/maxabs`.
+  - To Discussion: both of your TODOs can be filled now. Finetuning removed the loss at two hours (FedDF finetuned
+    minus Local at 120 min, mean of the three sites: `\DCI{ft/120/FedDFftvsLocal/mean}`), and every finetuned shared
+    model beat the site's own Local in all 36 site x horizon x model cases. The 100-round check changed a Local
+    model's test error by 0.05 mg/dL at most.
+  - To Methods: the TODO on the realft finetunes (about line 149 of `methods.tex`) can go. 5 of 60 runs used all
+    50 epochs, all from FedAvg.
+  - To Introduction: Results now has a finetuning finding that the last paragraph does not promise.
+  - Done in Results, as the Methods note asked: "pooled scores" is now "test scores", "never left Imperial" is now
+    "In the run, only Imperial's machines read ARISES and ABC4D", and "trained 125 models" is now "had 125 jobs for
+    training, scoring and statistics".
+
+- 2026-12-10, Results (intervals for the borrowed single-site models, author's request):
+  - `redo_imperial/investigation/real1_analysis.py` has a new block `single_block` and `real1_analysis.json` a new
+    key `single` (no existing number changed: it uses its own random stream). At each new site: each of the five
+    single client-site models minus the site's own Local, the best of the five minus Local, the mean of the five
+    minus Local, and each shared model minus the best. The best is chosen on test, so it is chosen again inside
+    every bootstrap draw and the interval covers the choice.
+  - Macros: `\DCI{single/<h>/<label>/<site>}` with labels `bestvsLocal`, `meanvsLocal`, `FedAvgvsbest`,
+    `FedDFvsbest`, `CLvsbest`, `CLpoolvsbest`, `LocalReplaceBGvsLocal` (and the other four cohorts), sites ABC4D,
+    Flair, RT-CGM, SENCE, `pubmean`. Counts: `\V{single/sigbest}` of `\V{single/ncellsall}`. The macros
+    `single/<arm>/winsbest` and the plain `\V{single/<h>/...vsLocal/...}` values are gone.
+  - Figure `fig:res-new` now draws these intervals.
+  - To Discussion: your open point is closed. Every shared model beat the best borrowed single-site model at every
+    new site and horizon, with the interval below zero in all 48 cases (4 models x 4 sites x 3 horizons).
+  - To Methods: the statistics paragraph should say how the best single-site model is handled (chosen on test,
+    chosen again in each of the 2,000 draws).
+
 ### 1b. Citation checks
 
 The author checks every citation by hand. `citation_checks/` holds one file per section with every cited

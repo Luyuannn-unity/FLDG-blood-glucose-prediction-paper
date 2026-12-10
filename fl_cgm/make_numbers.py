@@ -6,6 +6,8 @@ numbers). Run with any python that has pandas:
 Reads (never edits):
   redo_imperial/results_runs_fl_real1/real1_analysis.json   (investigation/real1_analysis.py)
   redo_imperial/results_runs_fl_real1/metrics_long.csv, tasks.csv, runs.csv   (fl/export.py)
+  redo_imperial/results_runs_fl_realft/realft.json   (investigation/realft_analysis.py)
+  redo_imperial/results_runs_fl_real_local100/local100.json   (investigation/local100_analysis.py)
   redo_imperial/data/cohorts/<cohort>/build_stats.json, rotations.json
   redo_imperial/data/cohorts_h120/DFOUT_pool/pool_summary.json
   redo_imperial/campaigns/{real1,realft,expLC,real_local,expArch,expArch2,real_local6h}/campaign.json (settings only)
@@ -385,12 +387,18 @@ def main():
     # --- Results session (2026-12-09), block 1: the master table, generated/tab_master.tex.
     # Rows = what the model trained on, columns = test site, cell = RMSE at 30 / 60 / 120 min.
     # \best = lowest in the column at that horizon (Persistence left out). \owncell = a Local model on its own site.
+    # Finetuned rows (2026-12-10): realft.json for Flair, RT-CGM, SENCE, real1 for ABC4D.
+    rf = json.loads((REDO / "results_runs_fl_realft" / "realft.json").read_text(encoding="utf-8"))
+
     def trained(row, s, h):
         if row.startswith("Local "):
             return j["rmse"].get(f"{h}|Local|{s}") if row[6:] == s else j["rmse"].get(f"{h}|{row}|{s}")
+        if row.startswith("FT "):
+            return rf.get(f"rmse|{h}|{row[3:]} ft|{s}", j["rmse"].get(f"{h}|{row}|{s}"))
         return j["rmse"].get(f"{h}|{row}|{s}")
     groups = [("Trained on client-site data", [f"Local {c}" for c in CLIENTS] + ["FedAvg", "CL"]),
               ("Trained on client-site data and the public pool", ["FedDF", "CL + pool"]),
+              ("Shared models, finetuned at the new site", ["FT FedAvg", "FT CL", "FT FedDF", "FT CL + pool"]),
               ("Trained on new-site data", [f"Local {c}" for c in NEW]),
               ("No training", ["Persistence"])]
     sites = CLIENTS + NEW
@@ -414,35 +422,94 @@ def main():
                 cells.append(f"\\owncell{{{txt}}}" if r == f"Local {s}" else txt)
             name = {"FedAvg": "FedAvg, five sites", "CL": "CL, five sites", "FedDF": "FedDF, five sites",
                     "CL + pool": "CL + pool, five sites"}.get(r, r.replace("Local ", "Local, "))
+            if r.startswith("FT "):
+                name = f"{r[3:]}, finetuned"
             rows.append(f"{name} & " + " & ".join(cells) + " \\\\")
     (OUT / "tab_master.tex").write_text("\n".join(rows) + "\n", encoding="utf-8")
 
     # --- Results session, block 2: single client-site models at the new sites, against the new site's own Local.
-    # Point values only (differences of pooled RMSE). real1_analysis.json has no interval for them yet.
+    # 2026-12-10: with intervals, from j["single"] (real1_analysis.py, single_block). "best" = the lowest of the
+    # five on test, chosen again inside every bootstrap draw. Sites: the four new sites and pubmean (mean of Flair,
+    # RT-CGM, SENCE). Keys: d/single/<h>/<label>/<site> with labels bestvsLocal, meanvsLocal, <arm>vsbest,
+    # Local<C>vsLocal; single/<h>/bestname/<site>; single/<arm>/sigbest; single/sigbest; single/ncells(all).
     shared_arms = ["FedAvg", "CL", "FedDF", "CL + pool"]
-    wins = {a: 0 for a in shared_arms}
+    sig = {a: 0 for a in shared_arms}
     for h in HORIZONS:
-        acc = {"best": [], "mean": []}
-        for s in NEW:
-            own = j["rmse"][f"{h}|Local|{s}"]
-            single = {c: j["rmse"][f"{h}|Local {c}|{s}"] for c in CLIENTS}
-            bc = min(single, key=single.get)
-            mean5 = sum(single.values()) / len(single)
-            M.put(f"single/{h}/bestname/{s}", bc)
-            M.put(f"single/{h}/bestvsLocal/{s}", mm(single[bc] - own, True))
-            M.put(f"single/{h}/meanvsLocal/{s}", mm(mean5 - own, True))
-            if s != "ABC4D":
-                acc["best"].append(single[bc] - own)
-                acc["mean"].append(mean5 - own)
+        for s, d in j["single"][h].items():
+            for lab, v in d["stats"].items():
+                M.diff(f"d/single/{h}/{key(lab)}/{s}", [s] + list(v))
+            if s == "pubmean":
+                continue
+            M.put(f"single/{h}/bestname/{s}", d["best"])
+            single = {c: j["rmse"][f"{h}|Local {c}|{s}"] for c in CLIENTS}      # the same choice from the RMSE table
+            assert min(single, key=single.get) == d["best"], (h, s)
+            assert abs(single[d["best"]] - j["rmse"][f"{h}|Local|{s}"] - d["stats"]["best - Local"][0]) < 0.001
             for a in shared_arms:
-                d = j["rmse"][f"{h}|{a}|{s}"] - single[bc]
-                M.put(f"single/{h}/{key(a)}vsbest/{s}", mm(d, True))
-                wins[a] += d < 0
-        for k2, v in acc.items():       # plain mean over Flair, RT-CGM, SENCE
-            M.put(f"single/{h}/{k2}vsLocal/pubmean", mm(sum(v) / len(v), True))
+                sig[a] += d["stats"][f"{a} - best"][2] < 0          # the interval lies below zero
     M.put("single/ncells", str(len(HORIZONS) * len(NEW)))
+    M.put("single/ncellsall", str(len(HORIZONS) * len(NEW) * len(shared_arms)))
     for a in shared_arms:
-        M.put(f"single/{key(a)}/winsbest", str(wins[a]))
+        M.put(f"single/{key(a)}/sigbest", str(sig[a]))
+    M.put("single/sigbest", str(sum(sig.values())))
+
+    # --- Results session (2026-12-10), block 3: finetunes of the shared models on Flair, RT-CGM, SENCE (campaign
+    # realft), compared with the 50-round Local models (author, 2026-12-10), and the 100-round check of those Locals.
+    # Sources: results_runs_fl_realft/realft.json (investigation/realft_analysis.py) and
+    #          results_runs_fl_real_local100/local100.json (investigation/local100_analysis.py).
+    # Keys: ftrmse/<h>/<model>/<site>, d/ft/<h>/<label>/<site>, ft/new/..., d/l100/<h>/<label>/<site>, l100/...
+    ft_sites = ["Flair", "RT-CGM", "SENCE"]
+    for k, v in rf.items():
+        p = k.split("|")
+        if p[0] == "rmse":
+            M.put(f"ftrmse/{p[1]}/{key(p[2])}/{p[3]}", mm(v))
+        elif p[0] in HORIZONS:
+            M.diff(f"d/ft/{p[0]}/{key(p[1])}/{p[2]}", [p[2]] + list(v))
+    for h in HORIZONS:          # realft scored the start models again: the same values as real1
+        for a in shared_arms:
+            r1 = {x[0]: x for x in j["diff"]["new_vs_local_pub"][h][f"{a} - Local"]}
+            for s in ft_sites + ["mean"]:
+                assert abs(rf[f"{h}|{a} zs - Local|{s}"][0] - r1[s][1]) < 0.002, (h, a, s)
+    cv = rf["conv"]
+    M.put("ft/new/n", str(cv["n"]))
+    M.put("ft/new/keptstart", str(cv["kept_start"]))
+    M.put("ft/new/atcap", str(cv["at_cap"]))
+    M.put("ft/new/epochsmedian", str(cv["epochs_median"]))
+    M.put("ft/new/bestmedian", str(cv["best_median"]))
+    # the Results text says that every run at the epoch cap started from FedAvg: check it against the export
+    ftc = pd.read_csv(REDO / "results_runs_fl_realft" / "finetune.csv")
+    ft_camp = json.loads((REDO / "campaigns" / "realft" / "campaign.json").read_text(encoding="utf-8"))["runs"]
+    cap = {r["epochs"] for r in (ft_camp.values() if isinstance(ft_camp, dict) else ft_camp)
+           if r["kind"] == "finetune"}
+    assert len(cap) == 1, cap
+    capped = ftc[ftc.val_by_epoch.str.split().str.len() - 1 == cap.pop()]     # epoch 0 is the start model
+    assert len(ftc) == cv["n"] and len(capped) == cv["at_cap"], (len(ftc), len(capped))
+    assert capped.source.str.contains("fedavg").all(), sorted(capped.run)
+    cells = [(h, a, s) for h in HORIZONS for a in shared_arms for s in ft_sites]
+    M.put("ft/new/ncells", str(len(cells)))
+    # cells where finetuning lowered the error in all five rotations, and where the interval excludes zero
+    M.put("ft/new/gain/all5", str(sum(rf[f"{h}|{a} ft - {a} zs|{s}"][3] == 5 and rf[f"{h}|{a} ft - {a} zs|{s}"][0] < 0
+                                      for h, a, s in cells)))
+    M.put("ft/new/gain/sig", str(sum(rf[f"{h}|{a} ft - {a} zs|{s}"][2] < 0 for h, a, s in cells)))
+    M.put("ft/new/vsLocal/sig", str(sum(rf[f"{h}|{a} ft - Local|{s}"][2] < 0 for h, a, s in cells)))
+    M.put("ft/new/vsLocal/all5", str(sum(rf[f"{h}|{a} ft - Local|{s}"][3] == 5 and rf[f"{h}|{a} ft - Local|{s}"][0] < 0
+                                         for h, a, s in cells)))
+
+    l100 = json.loads((REDO / "results_runs_fl_real_local100" / "local100.json").read_text(encoding="utf-8"))
+    lr_ = l100["runs"]
+    M.put("l100/n", str(lr_["n"]))
+    M.put("l100/roundsmax", str(lr_["rounds_max"]))
+    M.put("l100/kept50", str(lr_["kept_50"]))
+    M.put("l100/at100", str(lr_["at_100"]))
+    worst = (0.0, None, None)
+    for k, v in l100.items():
+        p = k.split("|")
+        if p[0] in HORIZONS and p[1] == "Local 100 - Local 50":
+            M.diff(f"d/l100/{p[0]}/Local100vsLocal50/{p[2]}", [p[2]] + list(v))
+            if p[2] not in ("client", "new") and abs(v[0]) > abs(worst[0]):
+                worst = (v[0], p[2], p[0])
+    M.put("l100/maxabs", mm(abs(worst[0])))
+    M.put("l100/maxabs/site", worst[1])
+    M.put("l100/maxabs/h", worst[2])
 
     methods_block(M, j)          # Methods session: met/... keys and generated/tab_met_data.tex
 
