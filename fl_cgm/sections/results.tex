@@ -18,23 +18,16 @@ trained together: ReplaceBG, WISDM and CITY at University College London, T1D-UO
 at Imperial College London. They held \V{data/client/patients} people and \V{data/client/days} patient-days of CGM
 readings. The \emph{new sites} are four cohorts that took no part in training: ABC4D, Flair, RT-CGM and SENCE, with
 \V{data/new/patients} people. They show how a model works for a population it has not seen. The \emph{public pool}
-holds \V{pool/patients} people from \V{pool/nsources} public CGM datasets that belong to neither group. Two models
-used it during training, and no model was tested on it.
+holds \V{pool/patients} people from \V{pool/nsources} public CGM datasets that belong to neither group. How they are used is explained below.
 
 We compared five models of the same design (Table~\ref{tab:met-models}). Each forecasts the next 120 minutes from up
 to seven days of past readings. A \emph{Local} model is trained on one cohort alone. It is what a site can do without
-sharing, and every comparison starts from it. The other four are trained on the five client cohorts. Two are
-federated models, and two are centralised models that serve as their references. They form two pairs. In the first pair, federated averaging (FedAvg) is the standard FL method.
-Each site trains on its own data and sends only model weights to a server, which averages them after every round.
-Centralised training (CL) trains one model with the five cohorts in one place. Privacy rules usually prevent this, so
-CL is a reference and not an option for a clinic. It is the level that FedAvg aims for. The second pair adds the
-public pool. Federated distillation (FedDF) is FedAvg with one more step at the server, which trains the averaged
-model on the pool to match the forecasts of the site models. CL + pool is CL with the pool added to its training data,
-and it is the level that FedDF aims for.
+sharing, and is the baseline we compare our federated experiments to. The other four are trained on the all five client cohorts. Two are
+federated models (FedAvg and FedDF). Each site trains on its own data and sends only model weights to a server, which averages them after every round. Two are models trained with centralised learning (CL). In CL, a model is trained with the five client site datasets in one place. Privacy rules usually prevent this, so CL experiments serve as an upper-bound reference and not an option for a clinic. Because FedDF trains the averaged model on the public pool datasets to match the forecasts of the site models, to ensure a fair comparison we performed CL with just the client site data, and also client site data \textbf{plus} the public pooled datasets (we called this CL + pool). Thus the FedAvg is directly comparable to plain CL, and FedDF is directly comparable to CL + pool. 
 
-Every model was tested on people it had never seen. Each cohort was split into five groups of people. Each group
-served as the test set once, and the models were trained again for each of these five rotations. We report the root
-mean square error (RMSE) in mg/dL at 30, 60 and 120 minutes, pooled over the rotations.
+
+Every model was tested on new sites it had never seen. Each cohort was split into partitions based on patients. Each experiment is conducted 5 times, with 1 partition being the test set. We report the root
+mean square error (RMSE) in mg/dL at 30, 60 and 120 minutes, pooled over the 5 runs.
 Table~\ref{tab:res-master} gives the RMSE of every model at every site. The figures show the same results as
 differences from each site's own Local model, with 95\% confidence intervals.
 
