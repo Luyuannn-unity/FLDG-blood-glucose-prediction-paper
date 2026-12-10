@@ -22,12 +22,10 @@ holds \V{pool/patients} people from \V{pool/nsources} public CGM datasets that b
 
 We compared five models of the same design (Table~\ref{tab:met-models}). Each forecasts the next 120 minutes from up
 to seven days of past readings. A \emph{Local} model is trained on one cohort alone. It is what a site can do without
-sharing, and is the baseline we compare our federated experiments to. The other four are trained on the all five client cohorts. Two are
-federated models (FedAvg and FedDF). Each site trains on its own data and sends only model weights to a server, which averages them after every round. Two are models trained with centralised learning (CL). In CL, a model is trained with the five client site datasets in one place. Privacy rules usually prevent this, so CL experiments serve as an upper-bound reference and not an option for a clinic. Because FedDF trains the averaged model on the public pool datasets to match the forecasts of the site models, to ensure a fair comparison we performed CL with just the client site data, and also client site data \textbf{plus} the public pooled datasets (we called this CL + pool). Thus the FedAvg is directly comparable to plain CL, and FedDF is directly comparable to CL + pool. 
+sharing, and is the baseline we compare our federated experiments to. The other four are trained on the all five client cohorts. Two are federated models (FedAvg and FedDF). Each site trains on its own data and sends only model weights to a server, which averages them after every round. Two are models trained with centralised learning (CL). In CL, a model is trained with the five client site datasets in one place. Privacy rules usually prevent this, so CL experiments serve as an upper-bound reference and not an option for a clinic. Because FedDF trains the averaged model on the public pool datasets to match the forecasts of the site models, to ensure a fair comparison we performed CL with just the client site data, and also client site data \textbf{plus} the public pooled datasets (we called this CL + pool). Thus the FedAvg is directly comparable to plain CL, and FedDF is directly comparable to CL + pool. 
 
 
-Every model was tested on new sites it had never seen. Each cohort was split into partitions based on patients. Each experiment is conducted 5 times, with 1 partition being the test set. We report the root
-mean square error (RMSE) in mg/dL at 30, 60 and 120 minutes, pooled over the 5 runs.
+Each data was split into partitions by patients. Each experiment is conducted 5 times, with 1 partition being the test set. We report the root mean square error (RMSE) in mg/dL at 30, 60 and 120 minutes, pooled over the 5 runs. 
 Table~\ref{tab:res-master} gives the RMSE of every model at every site. The figures show the same results as
 differences from each site's own Local model, with 95\% confidence intervals.
 
@@ -50,10 +48,10 @@ are their centralised partners. The two blocks have different scales.}
 \label{fig:res-client}
 \end{figure}
 
-\subsubsection*{Federated models beat the Local models of the client sites, most clearly for small sites}
+\subsubsection*{Federated models beat the local models of the client sites}
 
-Here a Local model means the Local model of a client site. We compare it with the federated models in two places: at
-its own site, and at the four new sites, where no model had trained. The Local models that the new sites trained for
+We compare it with the federated models with models trained locally on each individual client site in two places: at
+its own site, and at the four new sites, where no model had trained. The local models that the \textbf{new sites} trained for
 themselves are a different baseline, and we turn to them in the next section.
 
 The gain from FL depended on how much data a site had, so we group the sites by size. We call a site small if it
@@ -66,12 +64,12 @@ combinations of model, site and horizon (Fig.~\ref{fig:res-client}). The one exc
 minutes, which tied with Local. At the three large client sites the gain was small. Averaged over them, FedAvg lowered
 the 30-minute error by \DA{client_vs_local_big3/30/FedAvgvsLocal/mean}~mg/dL and FedDF by
 \DA{client_vs_local_big3/30/FedDFvsLocal/mean}, where the Local models had errors of \V{fl/big3/local30/min} to
-\V{fl/big3/local30/max}~mg/dL. The two small client sites gained several times more. FedAvg lowered the error by
+\V{fl/big3/local30/max}~mg/dL. The two small client sites gained more. FedAvg lowered the error by
 \DA{client_vs_local/30/FedAvgvsLocal/T1D-UOM}~mg/dL at T1D-UOM and by \DA{client_vs_local/30/FedAvgvsLocal/ARISES} at
 ARISES. FedDF lowered it by \DA{client_vs_local/30/FedDFvsLocal/T1D-UOM} and
 \DA{client_vs_local/30/FedDFvsLocal/ARISES}. The gains were of similar size at 60 and 120 minutes. A small site cannot
 train a good model alone. The Local model of ARISES reached its best validation score by round
-\V{conv/LocalLCARISES/max} of \V{met/rounds} in every rotation and then got worse.
+\V{conv/LocalLCARISES/max} of \V{met/rounds} in every rotation.
 
 The federated models also generalised better to the new sites. There, FedAvg and FedDF had a lower error than each of
 the five Local models at every new site and horizon (\V{ood/wins} of \V{ood/ncells} comparisons,
@@ -82,12 +80,6 @@ over the four new sites. Against the Local models of the two small client sites,
 new site, chosen on the test data, had a higher error than both federated models at every new site and horizon. The
 gap to the best one was \V{ood/30/FedAvg/vsbest/abs}~mg/dL for FedAvg and \V{ood/30/FedDF/vsbest/abs} for FedDF at 30
 minutes, and \V{ood/120/FedAvg/vsbest/abs} and \V{ood/120/FedDF/vsbest/abs} at 120 minutes.
-
-Every Local model trained for at most \V{met/rounds} rounds. Some seven-day Local models of the six large public
-cohorts had not stopped early by then. We continued these \V{l100/n} runs for up to 100 rounds. All of them stopped by
-round \V{l100/roundsmax}, and \V{l100/kept50} kept their \V{met/rounds}-round model. The test error of a Local model
-changed by \V{l100/maxabs}~mg/dL at most (\V{l100/maxabs/site}, \V{l100/maxabs/h} minutes). We therefore compare with
-the \V{met/rounds}-round Local models throughout.
 
 \subsubsection*{FedAvg falls short of centralised training, and distillation closes the gap}
 
@@ -139,7 +131,7 @@ error than the best single-site model at every new site and horizon, with an int
 centralised models. Over the three large new sites at 30 minutes, FedAvg minus the best single-site model was
 \DCI{single/30/FedAvgvsbest/pubmean}~mg/dL and FedDF minus it was \DCI{single/30/FedDFvsbest/pubmean}.
 
-ABC4D, a hospital cohort of \V{data/ABC4D/patients} people, gained the most from a federated model. FedDF minus Local was
+ABC4D, the smallest cohort of \V{data/ABC4D/patients} people, gained the most from a federated model. FedDF minus Local was
 \DCI{new_vs_local/30/FedDFvsLocal/ABC4D}~mg/dL at 30 minutes and \DCI{new_vs_local/120/FedDFvsLocal/ABC4D} at 120
 minutes. A borrowed model already helped there: the best single-site model (\V{single/30/bestname/ABC4D}) minus Local
 was \DCI{single/30/bestvsLocal/ABC4D}~mg/dL at 30 minutes. FedDF was better still: FedDF minus that model was
@@ -159,8 +151,7 @@ minutes, and FedDF matched CL + pool (\DCI{new_vs_cl/30/FedDFvsCLpool/mean}~mg/d
 \subsection*{After finetuning, federated models beat Local at the large new sites at every horizon}
 
 A new site with data of its own can also finetune a federated model. We finetuned the federated and centralised models at each new site for
-up to \V{met/ft/epochs} epochs of \V{met/ft/steps} steps, the budget of a Local model (Methods). The starting model
-counted as a candidate, so finetuning could not make a model worse on validation. Figure~\ref{fig:res-ft} shows each
+up to \V{met/ft/epochs} epochs of \V{met/ft/steps} steps, the budget of a Local model (Methods). Figure~\ref{fig:res-ft} shows each
 model before and after finetuning at the three large new sites.
 
 \begin{figure}[tb]
@@ -199,8 +190,7 @@ there, no epoch beat the starting model on validation, so the finetuned model eq
 \subsection*{A longer context helps federated models more than Local models}
 
 All models above read up to seven days of past CGM. We also trained every model with only the last six hours and
-scored it at the client sites (Fig.~\ref{fig:res-context}). The six-hour models were not scored at the new sites, so
-this finding holds for client sites only.
+scored it at the client sites (Fig.~\ref{fig:res-context}).
 
 \begin{figure}[tb]
 \centering
