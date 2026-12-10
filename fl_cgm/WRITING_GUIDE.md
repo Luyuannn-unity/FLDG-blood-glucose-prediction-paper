@@ -239,6 +239,31 @@ The author runs one session per section at the same time. To keep them from over
     Local models, of the two small-site ones, and the best of the five), each with `/abs`, and `\V{ood/wins}` of
     `\V{ood/ncells}`.
 
+- 2026-12-10, Results (second sub-subsection, "FedAvg falls short of CL, and distillation closes most of the gap"):
+  - Author: write "local model" with a small l, not "Local model". Done in `sections/results.tex`,
+    `sections/tables.tex` and the axis labels of the figures. A bare "Local" in running text became "the local
+    model". Table and legend labels that start with the word keep the capital. **The abstract, Introduction,
+    Methods and Discussion still write "Local": their sessions should change it.**
+  - This part compares each federated model with its centralised reference (FedAvg with CL, FedDF with CL + pool),
+    at the client sites and at the new sites, with no intervals in the text. Numbers at 30 min, mean of the five
+    client sites / the four new sites: FedAvg minus CL +0.29 / +0.24 (CL better in 27 of 27 site and horizon
+    cells), FedDF minus CL + pool +0.02 / +0.02. At 120 min: +0.19 to +0.09 and +0.17 to +0.08. T1D-UOM is the one
+    site where the gap did not shrink (30 min: +0.13 to +0.25).
+  - New macros: `\V{cl/ncells}`, `\V{cl/FedAvg/behind}`. The rest are the existing `\DA{client_vs_cl/...}` and
+    `\DA{new_vs_cl/...}`. `make_numbers.py` asserts each claim (block "Federated models against their centralised
+    references").
+  - The sentence on the two pairs was removed from the new-sites subsection, because this part now says it.
+
+- 2026-12-10, Results (the rest of the section, author's word):
+  - **No interval anywhere in the text of Results.** Every `\DCI{...}` became `\D{...}` (signed point value). The
+    figures and their captions keep the 95 % intervals. The Discussion still prints intervals: its session decides.
+  - The new-sites subsection is now "Zero-shot performance of the federated models at new sites". "Zero-shot" is
+    defined there once (the model is used as it is, with no training at the new site) and replaces "without
+    retraining" in Results. Its baseline is the local model that the new site trained for itself.
+  - Order of the subsections: zero-shot, finetuning, context length.
+  - The context subsection ends with why it is reported: a reference for others who build federated forecasting
+    models (a longer history helped federated training more than local training in our experiments).
+
 ### 1b. Citation checks
 
 The author checks every citation by hand. `citation_checks/` holds one file per section with every cited

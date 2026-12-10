@@ -175,7 +175,7 @@ def main():
                     for s in ["T1D-UOM", "ARISES"]]
     figs["fig_res_client"] = grid_fig(
         [("Large client sites", large), ("Small client sites", small)], SHARED, offsets([2, 2]),
-        "RMSE minus the RMSE of the site's own Local model (mg/dL). Negative: better than Local.", 3.9, 4)
+        "RMSE minus the RMSE of the site's own local model (mg/dL). Negative: better than the local model.", 3.9, 4)
 
     # --- Figure 2: new sites, zero-shot, against the new site's own Local
     names2 = ["Best single client-site model", "Mean of the five single client-site models"] + SHARED
@@ -195,7 +195,7 @@ def main():
         pub[h] = rows + [("Mean of the three", mean)]
     figs["fig_res_new"] = grid_fig(
         [("Small new site", abc), ("Large new sites", pub)], names2, offsets([2, 2, 2]),
-        "RMSE minus the RMSE of the new site's own Local model (mg/dL). Negative: better than Local.", 4.3, 3,
+        "RMSE minus the RMSE of the new site's own local model (mg/dL). Negative: better than the local model.", 4.3, 3,
         top=0.83, skip=(names2[1],))
 
     # --- Figure 3: the large new sites, each shared model before and after finetuning, against the site's own
@@ -213,7 +213,7 @@ def main():
     grey = dict(color=SECOND, marker="o", ms=3.6, mew=0.9, mec=SECOND, mfc=SECOND)
     figs["fig_res_ft"] = grid_fig(
         [("Large new sites", ft)], SHARED, offsets([2, 2]),
-        "RMSE minus the RMSE of the new site's own Local model (mg/dL). Negative: better than Local.", 3.0, 6,
+        "RMSE minus the RMSE of the new site's own local model (mg/dL). Negative: better than the local model.", 3.0, 6,
         top=0.80, extra=[(Line2D([], [], lw=0, alpha=PALE, **grey), "Before finetuning"),
                          (Line2D([], [], lw=0.9, **grey), "After finetuning")])
 

@@ -577,6 +577,34 @@ def main():
     M.put("ood/wins", str(wins))
     M.put("ood/ncells", str(ncells))
 
+    # Federated models against their centralised references (second sub-subsection, point values of the paired
+    # differences). The text says: CL had a lower error than FedAvg at every client site, new site and horizon,
+    # the gap was widest at CITY, the mean gap was positive and smaller for FedDF and CL + pool, T1D-UOM is the
+    # one site where it did not shrink, and distillation moved FedAvg more than the pool moved CL.
+    gap = {}
+    for g in ("client_vs_cl", "new_vs_cl"):
+        for h in HORIZONS:
+            for lab in ("FedAvg - CL", "FedDF - CL + pool", "FedDF - FedAvg", "CL + pool - CL"):
+                for r in j["diff"][g][h][lab]:
+                    gap[(lab, h, g if r[0] == "mean" else r[0])] = r[1]
+    fa = {k: v for k, v in gap.items() if k[0] == "FedAvg - CL" and k[2] in CLIENTS + NEW}
+    assert len(fa) == len(HORIZONS) * len(CLIENTS + NEW) and all(v > 0 for v in fa.values())
+    M.put("cl/ncells", str(len(fa)))
+    M.put("cl/FedAvg/behind", str(sum(v > 0 for v in fa.values())))
+    for h in HORIZONS:
+        assert max((v, k[2]) for k, v in fa.items() if k[1] == h)[1] == "CITY", h
+        for g in ("client_vs_cl", "new_vs_cl"):
+            assert 0 < gap[("FedDF - CL + pool", h, g)] < gap[("FedAvg - CL", h, g)], (h, g)
+            assert gap[("FedDF - FedAvg", h, g)] < gap[("CL + pool - CL", h, g)] < 0, (h, g)
+        grew = [s for s in CLIENTS + NEW if gap[("FedDF - CL + pool", h, s)] >= gap[("FedAvg - CL", h, s)]]
+        assert grew == ["T1D-UOM"], (h, grew)
+    # "most of the gap closed" at 30 min, "closed less" at 120 min
+    for g in ("client_vs_cl", "new_vs_cl"):
+        left = {h: gap[("FedDF - CL + pool", h, g)] / gap[("FedAvg - CL", h, g)] for h in HORIZONS}
+        assert left["30"] < 0.25 and left["30"] < left["120"], (g, left)
+    hrs = {a: sum(r["hours"] for r in conv[a]) / len(conv[a]) for a in ("FedDF LC", "FedAvg LC")}
+    assert 1.7 < hrs["FedDF LC"] / hrs["FedAvg LC"] < 2.3, hrs      # "roughly doubled the compute"
+
     methods_block(M, j)          # Methods session: met/... keys and generated/tab_met_data.tex
 
     (OUT / "numbers.tex").write_text(
