@@ -264,6 +264,28 @@ The author runs one session per section at the same time. To keep them from over
   - The context subsection ends with why it is reported: a reference for others who build federated forecasting
     models (a longer history helped federated training more than local training in our experiments).
 
+- 2026-12-10, Results (the author's cuts, commit 09b006d, merged in 5055fcb). No longer in Results:
+  - the paragraph on the 100-round check of the local models (the `l100/...` macros still exist),
+  - "The starting model counted as a candidate, so finetuning could not make a model worse on validation",
+  - "The six-hour models were not scored at the new sites, so this finding holds for client sites only".
+  A section that needs one of these must say it itself (Methods or Discussion).
+  **The 100-round check stays out of the paper for now (author, 2026-12-10: nothing moved).** The Discussion
+  should not lean on it. The results stay in `redo_imperial/results_runs_fl_real_local100/summary_local100.md`.
+- 2026-12-10, Discussion (rewritten with the author, paragraph by paragraph):
+  - Order: 1 summary of four findings, 2 FL against training alone (own patients, and patients from other sites),
+    3 what a federated model means for a new site (small site: use it as it is. Large site: finetune it), 4 how FL
+    approaches centralised training (FedAvg short, FedDF level with CL, the cost of distillation), 5 context length
+    (short, points at Fig. `fig:res-context`), 6 limits, 7 a short close.
+  - No intervals and no limits inside the findings (author). It uses "federated models", "centralised models" and
+    "local model". The 100-round check is not mentioned. No `\todo` is left.
+  - It frames CL as "the upper bound for FL" and says FedDF was "level with CL" (within 0.07 mg/dL of CL at 30
+    minutes and two hours, client and new sites). Abstract and Introduction should use the same framing.
+  - **For the Introduction and the Abstract:** the Discussion now names four findings, and the second is new: a
+    site outside the federation gains too, by using the model as it is (small site) or by finetuning it (large
+    site). The Introduction does not promise this yet.
+  - Dropped on the author's word: the T1D-UOM exception to distillation, the ABC4D finetuning limit, the guess
+    about why two-hour forecasts transfer worse, and any note that ARISES and ABC4D come from one centre.
+
 ### 1b. Citation checks
 
 The author checks every citation by hand. `citation_checks/` holds one file per section with every cited

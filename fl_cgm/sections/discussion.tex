@@ -1,92 +1,114 @@
 % paper/fl_cgm/sections/discussion.tex : the discussion of the paper. main.tex inputs this file.
 % One session edits one section file. Rules, sources of numbers and citation checks: ../WRITING_GUIDE.md
-% Draft of 2026-12-09 (second draft, plan agreed with the author the same day). Seven paragraphs, no subheadings:
-%   1 summary, 2 who gains, 3 averaging against distillation, 4 a rule for new sites, 5 context length,
-%   6 limits, 7 close.
+% Seven paragraphs, no subheadings: 1 summary, 2 FL against training alone, 3 what it means for a new site,
+% 4 how FL approaches centralised training, 5 context length, 6 limits, 7 close.
+% Paragraphs 1 to 5 and 7 were rewritten with the author on 2026-12-10 (findings first, no intervals in the text, no
+% limits inside the findings). Paragraph 6 (limits) is the draft of 2026-12-09 with the new terms.
 % Author's choices: say that the gain at large sites is small. No MLDG. No account of faults during the run.
 % Hypoglycaemia and error grids stay a limit. No comparison with RMSE published by others (the two papers on
 % RT-CGM use a small subset of clean sequences and are not comparable).
-% Waits on results: paragraph 4 on the finetunes (campaign realft), paragraph 5 on the 100-round Local check.
 % Citations: ../citation_checks/discussion.md
 % ---------------------------------------------------------------------------
 \section*{Discussion}
 
-We ran federated learning over the internet between three institutions and tested every model on people it had never
-seen. Four findings stand out. A site that joined got a better model than it could train alone, and the smallest
-sites gained the most. Federated averaging fell short of centralised training, and distillation on public data closed
-the gap. At new sites the shared models helped where data were scarce and horizons were short, and they did not beat
-a large site's own model at two hours. A longer context helped the shared models more than the single-site models.
+% Summary of paragraphs 2 to 5, in their order (written last, 2026-12-10).
+We trained glucose forecasting models with federated learning over the internet between three institutions, and we
+tested every model on people it had never seen. Four findings stand out. First, a site that joined the federation
+got a better model than it could train alone, for its own patients and for patients from other sites, and the
+smallest sites gained the most. Second, a site outside the federation gained too. A small new site could use a
+federated model as it was, and a large new site got a better model by finetuning it than by training from scratch.
+Third, plain federated averaging fell short of centralised training, and distillation on public data closed the gap.
+Fourth, a longer context helped the federated models more than the local models.
 
 % Finding 1 (author's plan, 2026-12-10): FL against training alone, for a site's own patients and for patients from
 % other sites. Small sites gain most. No intervals in the text (author).
 A clinic that joined the federation got a better model than it could train alone, in two ways. The first is for its
-own patients. At every client site, both federated models had a lower error than the site's Local model at 30 and 60
-minutes, in all five test rotations. The same held at two hours, except that FedAvg tied with Local at CITY. The gain
-followed the size of the site. At the three large sites it was \DA{client_vs_local_big3/30/FedAvgvsLocal/mean}~mg/dL
-with FedAvg and \DA{client_vs_local_big3/30/FedDFvsLocal/mean} with FedDF at 30 minutes, which is small against Local
-errors of \R{30/Local/WISDM} to \R{30/Local/CITY}~mg/dL. At T1D-UOM and ARISES, with \V{data/T1D-UOM/patients} and
+own patients. At every client site, both federated models had a lower error than the site's local model at 30 and 60
+minutes, in all five test rotations. The same held at two hours, except that FedAvg tied with the local model at
+CITY. The gain followed the size of the site. At the three large sites it was
+\DA{client_vs_local_big3/30/FedAvgvsLocal/mean}~mg/dL with FedAvg and \DA{client_vs_local_big3/30/FedDFvsLocal/mean}
+with FedDF at 30 minutes, which is small against local-model errors of \R{30/Local/WISDM} to
+\R{30/Local/CITY}~mg/dL. At T1D-UOM and ARISES, with \V{data/T1D-UOM/patients} and
 \V{data/ARISES/patients} people, FedDF lowered the error by \DA{client_vs_local/30/FedDFvsLocal/T1D-UOM} and
 \DA{client_vs_local/30/FedDFvsLocal/ARISES}~mg/dL. A cohort of a dozen people is too small to train such a model
 alone. The second is for patients from other sites. At the four new sites, both federated models had a lower error
-than the Local model of any single client site, at every horizon. Against the best of those five models, the
+than the local model of any single client site, at every horizon. Against the best of those five models, the
 30-minute error at the three large new sites was lower by \DA{single/30/FedAvgvsbest/pubmean}~mg/dL with FedAvg and
-\DA{single/30/FedDFvsbest/pubmean} with FedDF. The Local models of the two small sites transferred worst
+\DA{single/30/FedDFvsbest/pubmean} with FedDF. The local models of the two small sites transferred worst
 (Table~\ref{tab:res-master}), so the small sites gained the most here too. For a clinic, joining a federation instead
 of training alone therefore gives better forecasts for its own patients, and a model that generalises better to
 patients from other sites. Sun et al.\ found that a federated model beat models trained on local data in a study with
 simulated subjects~\cite{sun2025multicontinental}. Our results agree for clinical data, and they add that the benefit
 depends on the size of the site.
 
-FedAvg fell short of CL at every client site. The gap was widest at CITY, a cohort of teenagers and young adults
-(\DCI{client_vs_cl/30/FedAvgvsCL/CITY}~mg/dL at 30 minutes). This fits what is known about averaging. When sites
-differ, the site models drift apart during a round, and averaging them works less
-well~\cite{li2020fedprox,karimireddy2020scaffold}. FedDF removed the gap. After each round, the averaged model is
-trained on public data to match the mean forecast of the site models~\cite{lin2020feddf}. The public data themselves
-were not the reason. Used as extra training data in CL, they changed the error by only
-\DA{client_vs_cl/30/CLpoolvsCL/mean}~mg/dL. So distillation seems to add a better way to merge the site models, not
-more data. This suits glucose forecasting, because public CGM datasets exist. We used \V{pool/nsources} of them.
-Distillation has a price. It needs a GPU and a copy of the public data, and it about doubled the compute of a run. It
-also gave no gain over FedAvg at T1D-UOM, the smallest public client, and we do not know why.
+% Finding 2 (author's plan, 2026-12-10): what a federated model means for a site that took no part in training. A
+% small site can use it as it is. A large site can finetune it. No limits in this paragraph (author).
+A site that took no part in training can use a federated model too. How it should use it depends on how much data
+it has. A small site can take the model as it is. ABC4D, with \V{data/ABC4D/patients} people, trained a local model
+of its own. FedDF, with no training at ABC4D, had a lower error than that model by
+\DA{new_vs_local/30/FedDFvsLocal/ABC4D}~mg/dL at 30 minutes and by \DA{new_vs_local/120/FedDFvsLocal/ABC4D} at two
+hours. A large site has a strong local model, and there the horizon mattered. At Flair, RT-CGM and SENCE, zero-shot
+FedDF beat the local model at 30 minutes by \DA{new_vs_local_pub/30/FedDFvsLocal/mean}~mg/dL, and FedAvg tied with
+it. At two hours neither beat it. Finetuning changed this. After finetuning on the site's own data, both federated
+models beat the local model at all three sites and at every horizon. With FedDF the error was lower by
+\DA{ft/30/FedDFftvsLocal/mean}~mg/dL at 30 minutes and \DA{ft/120/FedDFftvsLocal/mean} at two hours, and with
+FedAvg by \DA{ft/30/FedAvgftvsLocal/mean} and \DA{ft/120/FedAvgftvsLocal/mean}. The finetuned model and the local
+model saw the same data and had the same training budget, so the gain comes from the starting point. Finetuning was
+also short. The runs stopped after a median of \V{ft/new/epochsmedian} of the \V{met/ft/epochs} epochs allowed.
+Finetuning helped most where the new site was least like the federation. SENCE is a cohort of children aged two to
+seven, and the three large client cohorts held people aged 14 and over. Zero-shot, FedDF did worst there at two
+hours (\DA{new_vs_local/120/FedDFvsLocal/SENCE}~mg/dL above the local model). After finetuning it did best there
+(\DA{ft/120/FedDFftvsLocal/SENCE}~mg/dL below). This suggests that a new site can gain from a federation that holds
+no people like its own, if it has data to finetune on. A large pretrained CGM model has also been shown to forecast
+well for groups it had not seen~\cite{luo2025cgmlsm}. FL offers a way to train such a model on data that cannot be
+brought together.
 
-For a new site, the results suggest a simple rule. A site with little data should take the shared model. ABC4D, with
-\V{data/ABC4D/patients} people, gained \DA{new_vs_local/30/FedDFvsLocal/ABC4D} to
-\DA{new_vs_local/120/FedDFvsLocal/ABC4D}~mg/dL across the three horizons without any training on its own data. A site
-with a large cohort gained little at 30 minutes and nothing at two hours, where its own model was as good or better.
-The loss was clearest at SENCE, a cohort of children aged two to seven. No client cohort held children this young.
-\todo{Confirm the ages of T1D-UOM and ARISES. ReplaceBG, WISDM and CITY are checked.} A likely reason for the pattern
-is that a short forecast follows the recent trend of the sensor signal, which behaves alike in everyone. A two-hour
-forecast depends on meals, insulin and daily routine, which differ between populations. If so, who is in a federation
-matters as well as how many. A federation meant to serve children should include children. \todo{Finetunes on Flair,
-RT-CGM and SENCE (campaign realft): say here whether finetuning removes the loss at two hours, and whether a
-finetuned shared model beats the site's own model.} At ABC4D finetuning could not be judged. With only a few
-validation people per rotation, no finetuned model beat its starting model on validation. A site needs enough people
-to check a model before it changes it. Large pretrained CGM models also forecast well for groups they have not
-seen~\cite{luo2025cgmlsm}. FL offers a way to train such a model on data that cannot be brought together.
+% Finding 3 (author's plan, 2026-12-10): how FL approaches its upper bound, centralised training. Plain FedAvg falls
+% short, as expected. Distillation on public data brings FedDF level with CL. The cost stays. Only what we know: no
+% sentence on T1D-UOM (author).
+Centralised training sees all the data in one place, so we treat it as the upper bound for FL. Plain FedAvg did not
+reach it. CL had a lower error than FedAvg at every client site and every new site, at all three horizons. At 30
+minutes the gap was \DA{client_vs_cl/30/FedAvgvsCL/mean}~mg/dL at the client sites and
+\DA{new_vs_cl/30/FedAvgvsCL/mean} at the new sites. This was expected. When sites differ, the site models drift apart
+during a round, and averaging them works less well~\cite{li2020fedprox,karimireddy2020scaffold}. Distillation closed
+the gap. In FedDF, the averaged model is trained after each round on public data to match the mean forecast of the
+site models~\cite{lin2020feddf}. FedDF was level with CL. At 30 minutes its error was within
+\DA{client_vs_cl/30/FedDFvsCL/mean}~mg/dL of CL at the client sites and within \DA{new_vs_cl/30/FedDFvsCL/mean} at
+the new sites. At two hours it was within \DA{client_vs_cl/120/FedDFvsCL/mean} and
+\DA{new_vs_cl/120/FedDFvsCL/mean}. The public data themselves were not the reason. Added to the training data of CL
+(CL + pool), they lowered its error by only \DA{client_vs_cl/30/CLpoolvsCL/mean}~mg/dL at the client sites. FedDF
+stayed close to that model too, within \DA{client_vs_cl/30/FedDFvsCLpool/mean}~mg/dL at 30 minutes and
+\DA{client_vs_cl/120/FedDFvsCLpool/mean} at two hours. So distillation gave a better way to merge the site models,
+not more data. The result held after finetuning. At the large new sites, finetuned FedDF finished within
+\DA{ft/30/FedDFftvsCLpoolft/mean}~mg/dL of finetuned CL + pool at 30 minutes. This suits glucose forecasting,
+because public CGM datasets exist. We used \V{pool/nsources} of them, with \V{pool/patients} people in all.
+Distillation has a price. It needs a GPU and a copy of the public data, and it about doubled the compute of a run.
+Where public data of the same kind exist, a federation therefore need not trade accuracy for keeping its data at the
+sites.
 
-The length of the input changed how FL compared with Local. With six hours of context, FedAvg was worse than Local at
-CITY at two hours (\DCI{vs_local_6h/120/FedAvg6hvsLocal6h/CITY}~mg/dL). With seven days the two tied
-(\DCI{client_vs_local/120/FedAvgvsLocal/CITY}). We see two possible reasons. A week of history may tell the model
-what kind of person it is looking at, such as how variable their glucose is and when in the day it moves. A
-single-site model needs this less, because its people are more alike. Or a longer input may simply hold more to
-learn, and a shared model has more data to learn it from. We did not test either reason. The practical point holds in
-both cases. Design choices made for single-site models, such as a short context, may not suit shared models. This
-finding has two limits of its own. We scored the six-hour models at client sites only. And the Local models of the
-large cohorts were still improving when training stopped. \todo{100-round check of the Local models (campaigns
-expLC100, real\_local100): say here whether the gap between FL and Local survives longer Local training.}
+% Finding 4 (author, 2026-12-10): six hours against seven days of context. Short, no numbers, points at Results.
+The length of the input also mattered. With seven days of past readings in place of six hours, every model improved
+at two hours at the client sites, and the federated and centralised models improved more than the local models
+(Fig.~\ref{fig:res-context}). At the three large client sites, FedAvg was behind the local model at two hours with
+six hours of context and ahead of it with seven days. So a design choice made for a single-site model, such as a
+short context, may not suit a federated model. A longer history is worth trying for anyone who builds a federated
+forecasting model.
 
 The study has further limits. Four of the five client cohorts are public datasets that we placed at partner sites.
 Most cohorts come from clinical trials, with selected participants and supervised use of the devices, and routine
 clinic data may be less clean. The two small client cohorts hold \V{data/T1D-UOM/patients} and
 \V{data/ARISES/patients} people, so each rotation tested only two or three of them. We rotated the test set so that
 every person was tested once, and our confidence intervals resample both rotations and people. Every model trained for
-at most \V{met/rounds} rounds, and \V{conv/shared/at50} of the \V{conv/shared/n} shared models reached their best
-validation score in the last round, so some could have improved further. All methods used one model design and one set
+at most \V{met/rounds} rounds, and \V{conv/shared/at50} of the \V{conv/shared/n} federated and centralised models
+reached their best validation score in the last round, so some could have improved further. All methods used one model design and one set
 of training settings, which we did not tune for each method. We report RMSE only. A lower RMSE does not by itself mean
 better warnings of low glucose, and we did not study alarms, error grids or clinical outcomes. All cohorts are of
 people with type 1 diabetes. Last, we did not add formal privacy protection such as differential privacy or secure
 aggregation. Model weights can carry information about the training data, and a clinical deployment should add such
 protection.
 
-In short, FL gave small sites a forecasting model that they could not train alone. With distillation it matched
-centralised training while each cohort stayed at its site. The next steps are federations that include routine clinic
-data and young children, tests of alarms for low glucose, and privacy protection.
+% Short close (author, 2026-12-10).
+In conclusion, federated learning gave each site a better glucose forecasting model than it could train alone, and it
+gave sites outside the federation a model to use as it is or to finetune. With distillation on public data it
+matched centralised training, while every cohort stayed at its site. The next steps are tests on routine clinic data,
+alarms for low glucose, and formal privacy protection.
