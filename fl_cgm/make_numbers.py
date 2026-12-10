@@ -398,7 +398,7 @@ def main():
         return j["rmse"].get(f"{h}|{row}|{s}")
     groups = [("Trained on client-site data", [f"Local {c}" for c in CLIENTS] + ["FedAvg", "CL"]),
               ("Trained on client-site data and the public pool", ["FedDF", "CL + pool"]),
-              ("Shared models, finetuned at the new site", ["FT FedAvg", "FT CL", "FT FedDF", "FT CL + pool"]),
+              ("Federated and centralised models, finetuned at the new site", ["FT FedAvg", "FT CL", "FT FedDF", "FT CL + pool"]),
               ("Trained on new-site data", [f"Local {c}" for c in NEW]),
               ("No training", ["Persistence"])]
     sites = CLIENTS + NEW

@@ -194,6 +194,25 @@ The author runs one session per section at the same time. To keep them from over
   - To Methods: the statistics paragraph should say how the best single-site model is handled (chosen on test,
     chosen again in each of the 2,000 draws).
 
+- 2026-12-10, Results (first subsection rewritten with the author):
+  - New title: "Five client sites trained together, and four new sites tested the result". It is a design
+    subsection with no finding. It defines the three kinds of data (client sites, new sites, the public pool), the
+    five models and the scoring. FedAvg, FedDF and CL are spelled out there at first use and abbreviated after.
+  - Author: no design figure of our own, Results points at the Methods instead. It now cites `tab:met-data` and
+    `tab:met-models`. `tab:data` is removed from `sections/tables.tex`: do not reference it. If the Methods gets a
+    design figure, tell the Results session its label.
+  - The run-size numbers (jobs, tasks, GPU-hours: `\V{run/runs}`, `run/tasks`, `run/taskhours`) and the server
+    details are no longer in Results. To Methods: take them if you want them.
+
+- 2026-12-10, term change by the author (told to the Results session): say "federated models", not "shared
+  models". In Results "federated models" means FedAvg and FedDF only. CL and CL + pool are "centralised models"
+  (the references of the two federated models), because they are not federated. Where a sentence covers all four,
+  Results says "the federated and centralised models" or "all four models". Results, `tables.tex` and the master
+  table are changed. Still saying "shared model(s)": `abstract.tex` (lines 12-13), `introduction.tex` (39, 51, 52),
+  `discussion.tex` (17, 18, 27, 43, 53, 63, 64, 74) and `methods.tex` (16, 87, 118, 125, 135, 145, 152, 187, 216).
+  Each section's session should change it. Take care in each sentence whether CL is meant too. In Methods, "the
+  current shared model" inside FedAvg is the global model of a round: that session decides its word.
+
 ### 1b. Citation checks
 
 The author checks every citation by hand. `citation_checks/` holds one file per section with every cited

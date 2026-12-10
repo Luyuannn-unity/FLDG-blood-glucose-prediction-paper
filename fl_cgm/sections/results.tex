@@ -8,37 +8,45 @@
 % ---------------------------------------------------------------------------
 \section*{Results}
 
-\subsection*{A federation of five cohorts across three institutions}
+\subsection*{Five client sites trained together, and four new sites tested the result}
 
-Table~\ref{tab:data} lists the cohorts. The five client cohorts held \V{data/client/patients} people and
-\V{data/client/days} patient-days of real CGM readings. Imperial College London held ARISES. Newcastle University
-hosted T1D-UOM. University College London hosted ReplaceBG, WISDM and CITY. A coordination server ran on a cloud
-machine. Each site pulled tasks from the server, trained on its own data, and sent back model weights and test
-scores. In the run, only Imperial's machines read ARISES and ABC4D. The four new sites were ABC4D at Imperial and
-three public cohorts: Flair, RT-CGM and SENCE. Together they held \V{data/new/patients} people.
+% Design subsection, no finding (plan agreed with the author, 2026-12-10). It defines the three kinds of data, the
+% five models and the scoring, so that the table and figures can be read before the Methods. It points at the two
+% tables of the Methods in place of a design figure.
+The study used three kinds of data (Table~\ref{tab:met-data}). The \emph{client sites} are the five cohorts that
+trained together: ReplaceBG, WISDM and CITY at University College London, T1D-UOM at Newcastle University and ARISES
+at Imperial College London. They held \V{data/client/patients} people and \V{data/client/days} patient-days of CGM
+readings. The \emph{new sites} are four cohorts that took no part in training: ABC4D, Flair, RT-CGM and SENCE, with
+\V{data/new/patients} people. They show how a model works for a population it has not seen. The \emph{public pool}
+holds \V{pool/patients} people from \V{pool/nsources} public CGM datasets that belong to neither group. Two models
+used it during training, and no model was tested on it.
 
-The run had \V{run/runs} jobs for training, scoring and statistics. They were split into \V{run/tasks} tasks, with
-\V{run/taskhours}~GPU-hours of work across the sites.
-Every model forecasts the next 120 minutes from up to seven days of past readings (Methods). A Local model trained on
-one cohort only. Four shared models trained on the five client cohorts, and they form two pairs. In the first pair,
-FedAvg averaged the client models after each round, and CL trained one model on all five cohorts at one site, as if
-the data could be pooled. CL is the level that FedAvg aims for. The second pair also used a pool of public CGM data
-from other studies. FedDF added a distillation step at the server, which ran on this pool. CL + pool added the same
-pool to CL as training data, and it is the level that FedDF aims for. In each pair only the first model is federated.
+We compared five models of the same design (Table~\ref{tab:met-models}). Each forecasts the next 120 minutes from up
+to seven days of past readings. A \emph{Local} model is trained on one cohort alone. It is what a site can do without
+sharing, and every comparison starts from it. The other four are trained on the five client cohorts. Two are
+federated models, and two are centralised models that serve as their references. They form two pairs. In the first pair, federated averaging (FedAvg) is the standard FL method.
+Each site trains on its own data and sends only model weights to a server, which averages them after every round.
+Centralised training (CL) trains one model with the five cohorts in one place. Privacy rules usually prevent this, so
+CL is a reference and not an option for a clinic. It is the level that FedAvg aims for. The second pair adds the
+public pool. Federated distillation (FedDF) is FedAvg with one more step at the server, which trains the averaged
+model on the pool to match the forecasts of the site models. CL + pool is CL with the pool added to its training data,
+and it is the level that FedDF aims for.
 
-Table~\ref{tab:res-master} gives the error of every model at every site. Rows are models, grouped by the data they
-trained on. Columns are the sites they were tested on. Each cell holds the root mean square error (RMSE) at 30, 60 and
-120 minutes. The figures below show the same results as differences from each site's own Local model.
+Every model was tested on people it had never seen. Each cohort was split into five groups of people. Each group
+served as the test set once, and the models were trained again for each of these five rotations. We report the root
+mean square error (RMSE) in mg/dL at 30, 60 and 120 minutes, pooled over the rotations.
+Table~\ref{tab:res-master} gives the RMSE of every model at every site. The figures show the same results as
+differences from each site's own Local model, with 95\% confidence intervals.
 
 \subsection*{Client sites gain from joining, and distillation closes the gap to centralised training}
 
-Figure~\ref{fig:res-client} places each shared model against the Local model of the same site. Zero is the Local
+Figure~\ref{fig:res-client} places the federated models and their centralised references against the Local model of the same site. Zero is the Local
 model, and a point to the left of zero is a better model.
 
 \begin{figure}[tb]
 \centering
 \includegraphics[width=\textwidth]{figures/fig_res_client.pdf}
-\caption{\textbf{Client sites: each shared model against the site's own Local model.} RMSE of the model minus RMSE of
+\caption{\textbf{Client sites: the federated and centralised models against the site's own Local model.} RMSE of the model minus RMSE of
 the Local model of the same site, in mg/dL, with 95\% confidence interval. Zero is the Local model. Blue: trained on
 the five client cohorts. Orange: the same, with the public pool. Filled circles are federated models and open squares
 are their centralised partners. The two blocks have different scales.}
@@ -80,14 +88,15 @@ the \V{met/rounds}-round Local models throughout.
 \subsection*{New sites gain most where data are scarce and horizons are short}
 
 The four new sites took no part in training. Without any training of its own, a new site can borrow the Local model of
-one client site, or it can take a shared model. If it has enough data, it can also train its own Local model.
+one client site, or it can take a federated model. If it has enough data, it can also train its own Local model.
 Figure~\ref{fig:res-new} places the first two options against the third. No model in this figure was retrained at the
 new site.
 
 \begin{figure}[tb]
 \centering
 \includegraphics[width=\textwidth]{figures/fig_res_new.pdf}
-\caption{\textbf{New sites: borrowed and shared models against the new site's own Local model, without retraining.}
+\caption{\textbf{New sites: borrowed, federated and centralised models against the new site's own Local model, without
+retraining.}
 RMSE of the model minus RMSE of the Local model trained at the new site, in mg/dL, with 95\% confidence interval.
 Colours and markers as in Fig.~\ref{fig:res-client}. Triangles are the Local models of the five client sites, scored
 at the new site: the best of the five and the mean of the five. The best is chosen on the test data, and its interval
@@ -101,12 +110,13 @@ single-site models, chosen on the test data of the new site, which a real site c
 SENCE even this model had a higher error than the site's own Local model at 30 minutes
 (\DCI{single/30/bestvsLocal/pubmean}~mg/dL on average). The mean of the five was far worse
 (\DCI{single/30/meanvsLocal/pubmean}~mg/dL), because the models of the two small client cohorts transfer badly
-(Table~\ref{tab:res-master}). The shared models transferred better. Every shared model had a lower error than the
-best single-site model at every new site and horizon, with an interval below zero in all \V{single/sigbest} of
-\V{single/ncellsall} cases. Over the three large new sites at 30 minutes, FedAvg minus the best single-site model was
+(Table~\ref{tab:res-master}). The federated models transferred better. FedAvg and FedDF each had a lower
+error than the best single-site model at every new site and horizon, with an interval below zero in
+\V{single/FedAvg/sigbest} and \V{single/FedDF/sigbest} of \V{single/ncells} cases. The same held for the two
+centralised models. Over the three large new sites at 30 minutes, FedAvg minus the best single-site model was
 \DCI{single/30/FedAvgvsbest/pubmean}~mg/dL and FedDF minus it was \DCI{single/30/FedDFvsbest/pubmean}.
 
-ABC4D, a hospital cohort of \V{data/ABC4D/patients} people, gained the most from a shared model. FedDF minus Local was
+ABC4D, a hospital cohort of \V{data/ABC4D/patients} people, gained the most from a federated model. FedDF minus Local was
 \DCI{new_vs_local/30/FedDFvsLocal/ABC4D}~mg/dL at 30 minutes and \DCI{new_vs_local/120/FedDFvsLocal/ABC4D} at 120
 minutes. A borrowed model already helped there: the best single-site model (\V{single/30/bestname/ABC4D}) minus Local
 was \DCI{single/30/bestvsLocal/ABC4D}~mg/dL at 30 minutes. FedDF was better still: FedDF minus that model was
@@ -115,7 +125,7 @@ was \DCI{single/30/bestvsLocal/ABC4D}~mg/dL at 30 minutes. FedDF was better stil
 The three public new sites are large, and their own Local models are strong. Here the result depended on the horizon
 and on the pair. At 30 minutes FedDF and CL + pool beat Local (\DCI{new_vs_local_pub/30/FedDFvsLocal/mean} and
 \DCI{new_vs_local_pub/30/CLpoolvsLocal/mean}~mg/dL). CL beat it by less (\DCI{new_vs_local_pub/30/CLvsLocal/mean}), and
-FedAvg tied with it (\DCI{new_vs_local_pub/30/FedAvgvsLocal/mean}). At 120 minutes no shared model beat Local. FedAvg
+FedAvg tied with it (\DCI{new_vs_local_pub/30/FedAvgvsLocal/mean}). At 120 minutes none of the four beat Local. FedAvg
 minus Local was \DCI{new_vs_local_pub/120/FedAvgvsLocal/mean}~mg/dL and FedDF minus Local was
 \DCI{new_vs_local_pub/120/FedDFvsLocal/mean}. The largest loss was at SENCE, a cohort of young children (FedDF
 \DCI{new_vs_local/120/FedDFvsLocal/SENCE}~mg/dL at 120 minutes).
@@ -123,35 +133,35 @@ minus Local was \DCI{new_vs_local_pub/120/FedAvgvsLocal/mean}~mg/dL and FedDF mi
 The two pairs kept their order at the new sites. FedAvg minus CL was \DCI{new_vs_cl/30/FedAvgvsCL/mean}~mg/dL at 30
 minutes, and FedDF matched CL + pool (\DCI{new_vs_cl/30/FedDFvsCLpool/mean}~mg/dL).
 
-\subsection*{After finetuning, shared models beat Local at the large new sites at every horizon}
+\subsection*{After finetuning, federated models beat Local at the large new sites at every horizon}
 
-A new site with data of its own can also finetune a shared model. We finetuned the shared models at each new site for
+A new site with data of its own can also finetune a federated model. We finetuned the federated and centralised models at each new site for
 up to \V{met/ft/epochs} epochs of \V{met/ft/steps} steps, the budget of a Local model (Methods). The starting model
 counted as a candidate, so finetuning could not make a model worse on validation. Figure~\ref{fig:res-ft} shows each
-shared model before and after finetuning at the three large new sites.
+model before and after finetuning at the three large new sites.
 
 \begin{figure}[tb]
 \centering
 \includegraphics[width=\textwidth]{figures/fig_res_ft.pdf}
-\caption{\textbf{Large new sites: each shared model before and after finetuning, against the site's own Local
-model.} RMSE of the model minus RMSE of the Local model trained at the new site, in mg/dL. Pale marks: the shared
-model without retraining, as in Fig.~\ref{fig:res-new}. Full marks: the same model after finetuning at the new site,
+\caption{\textbf{Large new sites: the federated and centralised models before and after finetuning, against the
+site's own Local model.} RMSE of the model minus RMSE of the Local model trained at the new site, in mg/dL. Pale
+marks: the model without retraining, as in Fig.~\ref{fig:res-new}. Full marks: the same model after finetuning at the new site,
 with 95\% confidence interval. Colours and markers as in Fig.~\ref{fig:res-client}. ABC4D is not shown, because
 finetuning there kept the starting model.}
 \label{fig:res-ft}
 \end{figure}
 
-Finetuning lowered the error of every shared model at every site and horizon, in all five rotations
+Finetuning lowered the error of all four models at every site and horizon, in all five rotations
 (\V{ft/new/gain/all5} of \V{ft/new/ncells} cases). Over the three sites, it lowered the error of FedDF by
 \DA{ft/30/FedDFftvsFedDFzs/mean}~mg/dL at 30 minutes and by \DA{ft/120/FedDFftvsFedDFzs/mean} at 120 minutes. The
-gain was largest at SENCE (\DCI{ft/120/FedDFftvsFedDFzs/SENCE}~mg/dL at 120 minutes), the site where the shared
+gain was largest at SENCE (\DCI{ft/120/FedDFftvsFedDFzs/SENCE}~mg/dL at 120 minutes), the site where the federated
 models had lost most without retraining.
 
-After finetuning, every shared model beat the site's own Local model, with an interval below zero in all
+After finetuning, all four models beat the site's own Local model, with an interval below zero in all
 \V{ft/new/vsLocal/sig} cases. FedDF minus Local was \DCI{ft/30/FedDFftvsLocal/mean}~mg/dL at 30 minutes and
 \DCI{ft/120/FedDFftvsLocal/mean} at 120 minutes. FedAvg minus Local was \DCI{ft/30/FedAvgftvsLocal/mean} and
 \DCI{ft/120/FedAvgftvsLocal/mean}. So the loss at 120 minutes without retraining turned into a gain. On the same data
-and with the same budget, starting from a shared model was better than starting from scratch.
+and with the same budget, starting from a federated model was better than starting from scratch.
 
 The starting model still mattered. FedDF stayed ahead of FedAvg after finetuning
 (\DCI{ft/30/FedDFftvsFedAvgft/mean}~mg/dL at 30 minutes), and FedAvg stayed behind CL
@@ -161,9 +171,9 @@ The starting model still mattered. FedDF stayed ahead of FedAvg after finetuning
 Of the \V{ft/new/n} finetuning runs at the three sites, none kept the starting model, and \V{ft/new/atcap} used all
 \V{met/ft/epochs} epochs. These all started from FedAvg, so more epochs might help FedAvg a little. ABC4D was
 different. Its validation set held \V{met/val/ABC4D} people per rotation. In all \V{ft/abc4d/n} finetuning runs
-there, no epoch beat the starting model on validation, so the finetuned model equalled the shared model.
+there, no epoch beat the starting model on validation, so the finetuned model equalled its starting model.
 
-\subsection*{A longer context helps shared models more than Local models}
+\subsection*{A longer context helps federated models more than Local models}
 
 All models above read up to seven days of past CGM. We also trained every model with only the last six hours and
 scored it at the client sites (Fig.~\ref{fig:res-context}). The six-hour models were not scored at the new sites, so
@@ -178,7 +188,7 @@ the longer context is better. Colours and markers as in Fig.~\ref{fig:res-client
 \label{fig:res-context}
 \end{figure}
 
-The longer context helped every model at 120 minutes, but it helped the shared models more. Over the five clients it
+The longer context helped every model at 120 minutes, but it helped the federated and centralised models more. Over the five clients it
 lowered the error at 120 minutes by \DA{lc_vs_6h/120/FedDFvsFedDF6h/mean}~mg/dL for FedDF,
 \DA{lc_vs_6h/120/FedAvgvsFedAvg6h/mean} for FedAvg and \DA{lc_vs_6h/120/CLvsCL6h/mean} for CL, against
 \DA{lc_vs_6h/120/LocalvsLocal6h/mean} for Local. At 30 minutes Local did not gain at all

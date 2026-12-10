@@ -2,20 +2,8 @@
 % One session edits one section file. Rules, sources of numbers and citation checks: ../WRITING_GUIDE.md
 % ---------------------------------------------------------------------------
 \clearpage
-\begin{table}[p]
-\centering
-\caption{\textbf{Cohorts.} Real patient-days count real CGM readings only (five minutes each). Test people per
-rotation: the size of one of the five test groups.}
-\label{tab:data}
-\small
-\begin{adjustbox}{max width=\textwidth}\begin{tabular}{llllrrr}
-\toprule
-Cohort & Role & Held at & Population & People & Patient-days & Test people per rotation \\
-\midrule
-\tabin{generated/tab_data.tex}
-\bottomrule
-\end{tabular}\end{adjustbox}
-\end{table}
+% The cohort table of the first draft (tab:data) is gone (author, 2026-12-10): Results points at the dataset table
+% of the Methods, tab:met-data, which holds the same columns and the pool. generated/tab_data.tex is still written.
 
 % Master table of the Results (results session, 2026-12-09). Body: generated/tab_master.tex (make_numbers.py).
 % It replaces the 30-minute RMSE table and the four difference tables of the first draft. Their bodies are
@@ -31,7 +19,7 @@ Cohort & Role & Held at & Population & People & Patient-days & Test people per r
 are the sites they were tested on. No model was tested on people it trained on. FedAvg and CL form one pair, and FedDF
 and CL + pool form the other. Shaded: a Local model on its own site. Bold: the lowest error in a column at that
 horizon (persistence left out). A dash: the model was not scored there. A finetuned model was scored at the site it
-was finetuned on. At ABC4D finetuning kept the starting model, so those cells repeat the cells of the shared model.}
+was finetuned on. At ABC4D finetuning kept the starting model, so those cells repeat the cells of the model before finetuning.}
 \label{tab:res-master}
 \footnotesize
 \setlength{\tabcolsep}{3.5pt}
