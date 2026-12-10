@@ -94,18 +94,6 @@ six hours of context and ahead of it with seven days. So a design choice made fo
 short context, may not suit a federated model. A longer history is worth trying for anyone who builds a federated
 forecasting model.
 
-The study has further limits. Four of the five client cohorts are public datasets that we placed at partner sites.
-Most cohorts come from clinical trials, with selected participants and supervised use of the devices, and routine
-clinic data may be less clean. The two small client cohorts hold \V{data/T1D-UOM/patients} and
-\V{data/ARISES/patients} people, so each rotation tested only two or three of them. We rotated the test set so that
-every person was tested once, and our confidence intervals resample both rotations and people. Every model trained for
-at most \V{met/rounds} rounds, and \V{conv/shared/at50} of the \V{conv/shared/n} federated and centralised models
-reached their best validation score in the last round, so some could have improved further. All methods used one model design and one set
-of training settings, which we did not tune for each method. We report RMSE only. A lower RMSE does not by itself mean
-better warnings of low glucose, and we did not study alarms, error grids or clinical outcomes. All cohorts are of
-people with type 1 diabetes. Last, we did not add formal privacy protection such as differential privacy or secure
-aggregation. Model weights can carry information about the training data, and a clinical deployment should add such
-protection.
 
 % Short close (author, 2026-12-10).
 In conclusion, federated learning gave each site a better glucose forecasting model than it could train alone, and it
