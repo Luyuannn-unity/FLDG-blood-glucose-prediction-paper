@@ -289,8 +289,8 @@ The author runs one session per section at the same time. To keep them from over
 - 2026-12-10, Methods (shortened with the author: less detail, more figures):
   - Three diagrams, as TikZ sources in `figures/src/fig_met_*.tex`, built by `make_method_figures.py` (run it after
     `make_numbers.py`, with pdflatex on the path; `--png DIR` for copies to look at). Every number in them is a
-    `\V{...}` macro. Labels: `fig:met-sites` (institutions, datasets and the three groups: **to Results, this is the
-    design figure you asked about**), `fig:met-model` (the seven-day model), `fig:met-train` (a FedAvg, b FedDF,
+    `\V{...}` macro. Labels: `fig:met-sites` (**changed later the same day, see the last bullet of this block**),
+    `fig:met-model` (the seven-day model), `fig:met-train` (a FedAvg, b FedDF,
     c CL, d CL + pool). Colours as in the Results figures: blue client-site data, orange the public pool. Aqua is
     new sites.
   - Tables: `tab:met-data` lost its "Used at" column and its group column now says Client site / New site /
@@ -309,6 +309,12 @@ The author runs one session per section at the same time. To keep them from over
   - To Discussion (your question on ages): `tab:met-data` has short population labels only. T1D-UOM and ARISES are
     "UK, adults". No ages are given for them.
   - Not checked: npj's limit on display items. The paper now has 7 figures and 4 tables.
+  - Later the same day (author): `fig:met-sites` shows the federation only. A server box that holds the public
+    pool, and five clients, each with its one dataset: UCL A (ReplaceBG), UCL B (WISDM), UCL C (CITY), Newcastle
+    (T1D-UOM), Imperial (ARISES). No new site and no copy for centralised training is drawn. **To Results: it is
+    no longer a figure of the three groups of data. Cite `tab:met-data` for the groups.** The Methods text now
+    says the server was run by UCL, held the public pool and ran the distillation step (in the run the server
+    role was two UCL machines: a rented coordination machine and the GPU machine with the pool).
 
 ### 1b. Citation checks
 

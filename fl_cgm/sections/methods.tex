@@ -15,7 +15,7 @@
 \subsection*{Study design}
 
 We trained models that forecast glucose from CGM, on nine cohorts of people with type 1 diabetes
-(Fig.~\ref{fig:met-sites}, Table~\ref{tab:met-data}). Five cohorts trained together, and we call them client sites.
+(Table~\ref{tab:met-data}). Five cohorts trained together, and we call them client sites (Fig.~\ref{fig:met-sites}).
 Four cohorts took no part in that training, and we call them new sites. A local model was trained on one cohort
 alone. Two federated models were trained across the five client sites: federated averaging (FedAvg) and federated
 distillation (FedDF). Each has a centralised reference, trained on the same data held in one place: centralised
@@ -26,11 +26,11 @@ also trained with six hours of past readings in place of seven days.
 \begin{figure}[tbp]
 \centering
 \includegraphics[width=\textwidth]{figures/fig_met_sites.pdf}
-\caption{\textbf{Institutions, datasets and the three groups of data.} Three institutions took part. A box inside an
-institution is a dataset that it held, with its people and its patient-days of real CGM readings. Client sites
-trained the federated models. New sites took no part in that training and tested the models. The public pool was
-used by FedDF and CL + pool. A coordination server passed model weights between the institutions. Dashed boxes are
-copies held for centralised training.}
+\caption{\textbf{The federation.} Five clients trained the federated models, each on its own dataset. The
+box inside a client is the dataset that it held, with its people and its patient-days of real CGM readings. UCL A,
+B and C are three clients at University College London. The server passed model weights to and from the clients
+and averaged the client models. For FedDF it also held the public pool and distilled the client models on it. No
+glucose reading left a client.}
 \label{fig:met-sites}
 \end{figure}
 
@@ -246,12 +246,13 @@ Model & Trained on & Steps per round & Optimiser state \\
 
 \subsection*{Federated system}
 
-Three institutions took part (Fig.~\ref{fig:met-sites}). University College London held the client sites ReplaceBG,
-WISDM and CITY, the new sites Flair, RT-CGM and SENCE, and the public pool. Newcastle University held T1D-UOM.
-Imperial College London held ARISES and ABC4D. A coordination server passed model weights between the institutions
-and averaged the client models. Only model weights and test errors left an institution. No glucose reading did. CL
-and CL + pool need all client-site data in one place. They were trained at Imperial, which held ARISES and copies of
-the four public client sites and of the public pool. The distillation step of FedDF ran at University College London.
+Three institutions took part (Fig.~\ref{fig:met-sites}). University College London ran three clients, which held
+ReplaceBG, WISDM and CITY. Newcastle University held T1D-UOM and Imperial College London held ARISES. A server, run
+by University College London, passed model weights between the clients and averaged the client models. For FedDF it
+also held the public pool and ran the distillation step. Only model weights and test errors left an institution. No
+glucose reading did. The new sites Flair, RT-CGM and SENCE were held at University College London, and ABC4D at
+Imperial. CL and CL + pool need all client-site data in one place. They were trained at Imperial, which held ARISES
+and copies of the four public client sites and of the public pool.
 
 \subsection*{Evaluation and statistics}
 

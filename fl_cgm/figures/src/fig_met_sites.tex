@@ -1,60 +1,41 @@
-% figures/src/fig_met_sites.tex : who took part and which dataset each institution held (Methods, fig:met-sites).
+% figures/src/fig_met_sites.tex : the federation: the server, the five clients and the dataset of each
+% (Methods, fig:met-sites). Federated training only: no new site, no copy held for centralised training.
 \input{figures/src/met_common}
 \begin{document}
 \begin{tikzpicture}[x=1cm,y=1cm]
-% chip: #1 style, #2 width, #3 x, #4 y, #5 name, #6 people, #7 patient-days
-\newcommand{\chip}[7]{\node[#1, minimum width=#2, minimum height=0.8cm] at (#3,#4)
-  {\textbf{#5}\\[-1pt]\sub{#6 people, #7 days}};}
+% client: #1 x of the panel centre, #2 panel title, #3 dataset, #4 people, #5 patient-days
+\newcommand{\clientpanel}[5]{%
+  \node[panel, fill=cPanel, minimum width=3.04cm, minimum height=1.75cm] at (#1,1.875) {};
+  \node[anchor=north] at (#1,2.68) {\textbf{#2}};
+  \node[client, minimum width=2.64cm, minimum height=0.8cm] at (#1,1.6)
+    {\textbf{#3}\\[-1pt]\sub{#4 people, #5 days}};
+  \draw[darr] (#1,3.55) -- (#1,2.75);}
 
-% server
-\node[box, minimum width=16cm, minimum height=0.9cm, anchor=south west] (srv) at (0,5.75)
-  {\textbf{Coordination server}\\[-1pt]\sub{passes model weights between the institutions and averages the client models}};
-
-% institutions
-\node[panel, fill=cPanel, minimum width=8.5cm, minimum height=3.7cm, anchor=south west] at (0,1.25) {};
-\node[panel, fill=cPanel, minimum width=2.75cm, minimum height=3.7cm, anchor=south west] at (8.65,1.25) {};
-\node[panel, fill=cPanel, minimum width=4.45cm, minimum height=3.7cm, anchor=south west] at (11.55,1.25) {};
-\node[anchor=north west] at (0.1,4.9)  {\textbf{University College London}};
-\node[anchor=north west] at (8.75,4.9) {\textbf{Newcastle University}};
-\node[anchor=north west] at (11.65,4.9) {\textbf{Imperial College London}};
-
-% UCL
-\chip{client}{2.62cm}{1.51}{3.95}{ReplaceBG}{\V{data/ReplaceBG/patients}}{\V{data/ReplaceBG/days}}
-\chip{client}{2.62cm}{4.25}{3.95}{WISDM}{\V{data/WISDM/patients}}{\V{data/WISDM/days}}
-\chip{client}{2.62cm}{6.99}{3.95}{CITY}{\V{data/CITY/patients}}{\V{data/CITY/days}}
-\chip{newsite}{2.62cm}{1.51}{2.95}{Flair}{\V{data/Flair/patients}}{\V{data/Flair/days}}
-\chip{newsite}{2.62cm}{4.25}{2.95}{RT-CGM}{\V{data/RT-CGM/patients}}{\V{data/RT-CGM/days}}
-\chip{newsite}{2.62cm}{6.99}{2.95}{SENCE}{\V{data/SENCE/patients}}{\V{data/SENCE/days}}
-\node[pool, minimum width=8.1cm, minimum height=0.8cm] at (4.25,1.95)
+% server, with the public pool
+\node[box, minimum width=16cm, minimum height=1.5cm, anchor=south west] at (0,3.55) {};
+\node[anchor=west, align=left] at (0.25,4.3)
+  {\textbf{Server}\\[1pt]
+   \sub{Sends the global model to the clients and receives their trained models.}\\[-1pt]
+   \sub{FedAvg: averages the client models. \ FedDF: then distils them on the public pool.}};
+\node[pool, minimum width=5.3cm, minimum height=0.9cm] at (13.05,4.3)
   {\textbf{Public pool}\\[-1pt]\sub{\V{pool/nsources} datasets, \V{pool/patients} people, \V{pool/days} days}};
 
-% Newcastle
-\chip{client}{2.5cm}{10.03}{3.95}{T1D-UOM}{\V{data/T1D-UOM/patients}}{\V{data/T1D-UOM/days}}
-
-% Imperial
-\chip{client}{2.12cm}{12.69}{3.95}{ARISES}{\V{data/ARISES/patients}}{\V{data/ARISES/days}}
-\node[client, dashed, minimum width=2.12cm, minimum height=0.8cm] at (14.86,3.95)
-  {\fs Copies of the four\\[-1pt]\fs public client sites};
-\chip{newsite}{2.4cm}{12.83}{2.95}{ABC4D}{\V{data/ABC4D/patients}}{\V{data/ABC4D/days}}
-\node[pool, dashed, minimum width=4.29cm, minimum height=0.8cm] at (13.775,1.95) {\fs Copy of the public pool};
-
-% model weights
-\draw[darr] (4.25,5.75) -- (4.25,4.95);
-\draw[darr] (10.03,5.75) -- (10.03,4.95);
-\draw[darr] (13.775,5.75) -- (13.775,4.95);
-\node[note, anchor=west] at (4.35,5.35) {model weights};
-\node[note, anchor=west] at (10.13,5.35) {model weights};
-\node[note, anchor=west] at (13.875,5.35) {model weights};
+% the five clients
+\clientpanel{1.52}{UCL A}{ReplaceBG}{\V{data/ReplaceBG/patients}}{\V{data/ReplaceBG/days}}
+\clientpanel{4.76}{UCL B}{WISDM}{\V{data/WISDM/patients}}{\V{data/WISDM/days}}
+\clientpanel{8.00}{UCL C}{CITY}{\V{data/CITY/patients}}{\V{data/CITY/days}}
+\clientpanel{11.24}{Newcastle}{T1D-UOM}{\V{data/T1D-UOM/patients}}{\V{data/T1D-UOM/days}}
+\clientpanel{14.48}{Imperial}{ARISES}{\V{data/ARISES/patients}}{\V{data/ARISES/days}}
 
 % legend
-\node[client, minimum width=0.32cm, minimum height=0.22cm, inner sep=0pt] at (0.2,0.72) {};
-\node[anchor=west, font=\fs] at (0.42,0.72) {\textbf{Client site}: trains the federated models};
-\node[newsite, minimum width=0.32cm, minimum height=0.22cm, inner sep=0pt] at (5.4,0.72) {};
-\node[anchor=west, font=\fs] at (5.62,0.72) {\textbf{New site}: no part in that training, tests the models};
-\node[pool, minimum width=0.32cm, minimum height=0.22cm, inner sep=0pt] at (11.6,0.72) {};
-\node[anchor=west, font=\fs] at (11.82,0.72) {\textbf{Public pool}: used by FedDF and CL + pool};
-\node[box, dashed, minimum width=0.32cm, minimum height=0.22cm, inner sep=0pt] at (0.2,0.3) {};
-\node[anchor=west, font=\fs] at (0.42,0.3)
-  {Dashed: a copy held for centralised training (CL and CL + pool). Days are patient-days of real CGM readings.};
+\node[client, minimum width=0.32cm, minimum height=0.22cm, inner sep=0pt] at (0.2,0.55) {};
+\node[anchor=west, font=\fs] at (0.42,0.55) {\textbf{Client-site dataset}: stays at its client};
+\node[pool, minimum width=0.32cm, minimum height=0.22cm, inner sep=0pt] at (5.0,0.55) {};
+\node[anchor=west, font=\fs] at (5.22,0.55) {\textbf{Public pool}: used in the distillation step of FedDF};
+\draw[darr] (10.7,0.55) -- (11.3,0.55);
+\node[anchor=west, font=\fs] at (11.4,0.55) {\textbf{Model weights}: all that a client shares};
+\node[anchor=west, font=\fs, text=cSecond] at (0.02,0.15)
+  {UCL, University College London. Newcastle, Newcastle University. Imperial, Imperial College London.
+   Days are patient-days of real CGM readings.};
 \end{tikzpicture}
 \end{document}

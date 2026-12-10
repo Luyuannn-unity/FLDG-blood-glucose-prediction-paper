@@ -268,8 +268,11 @@ the row's population label.
   each distillation (`fl/tasks.py`, `distill`), validation weighted by training windows.
 - The diagrams (`figures/src/fig_met_*.tex`, built by `make_method_figures.py`) hold no typed number. The build fails
   if a macro is missing.
-- Fig. `fig:met-sites` and L251-257, who held what: `redo_imperial/REAL_RUN/README.md` and the site entries of
-  `campaigns/real1/campaign.json`. CL and CL + pool at Imperial, the distillation at UCL: the same files.
+- Fig. `fig:met-sites` and L249-255, who held what: `redo_imperial/REAL_RUN/README.md` and the site entries of
+  `campaigns/real1/campaign.json`. CL and CL + pool at Imperial: the same files. "A server, run by University
+  College London ... held the public pool and ran the distillation step": the server role was two machines, both
+  run by UCL (a rented coordination machine, and the UCL GPU machine that held the pool and ran the distillation
+  tasks). The figure draws them as one server box, at the author's word (2026-12-10).
 - L54-55 "355 of 451 people": `data/cohorts/RT-CGM/build_stats.json` (`patients_in_source` plus the 96 people left
   with no reading).
 - L70-73 preprocessing: `redo_imperial/data/build_cohorts.py` (module docstring, steps 1 to 4).
@@ -290,6 +293,6 @@ the row's population label.
   the pool were its own readings": `central_train_only` in the campaign file, `fl/tasks.py` (`central_step`).
 - L200-203 finetuning: `fl/tasks.py` (`finetune`). Which model was finetuned where: the finetune runs of
   `campaigns/real1` (ABC4D: FedAvg, FedDF, CL) and `campaigns/realft` (Flair, RT-CGM, SENCE: all four).
-- L260-274 scoring and statistics: `evaluate.py`, `investigation/fedvar_rot_analysis.py` (`compare`),
+- L259-267 scoring and statistics: `evaluate.py`, `investigation/fedvar_rot_analysis.py` (`compare`),
   `investigation/real1_analysis.py` (`check`: same people and window counts in both arms of every difference.
   `single_block`: the best single client-site model is chosen again in every draw).
