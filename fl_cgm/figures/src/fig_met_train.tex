@@ -1,0 +1,109 @@
+% figures/src/fig_met_train.tex : how the four models that use all client sites are trained (Methods, fig:met-train).
+% Top row: the federated models. Bottom row: their centralised references. Left: client-site data only.
+% Right: with the public pool.
+\input{figures/src/met_common}
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm]
+\newcommand{\cl}[4]{\node[client, minimum width=1.3cm, minimum height=1.05cm] (#1) at (#2,8.0)
+  {{\fs\bfseries #3}\\[-1pt]\sub{#4}\\[-1.5pt]\sub{steps}};}
+\newcommand{\ch}[3]{\node[#1, minimum width=1.15cm, minimum height=0.6cm, inner sep=2pt] at (#2,2.6) {\fs #3};}
+
+% column heads
+\node[client, minimum width=0.32cm, minimum height=0.22cm, inner sep=0pt] at (0.2,11.2) {};
+\node[anchor=west] at (0.42,11.2) {\textbf{Client-site data only}};
+\node[pool, minimum width=0.32cm, minimum height=0.22cm, inner sep=0pt] at (8.4,11.2) {};
+\node[anchor=west] at (8.62,11.2) {\textbf{With the public pool}};
+
+% panels
+\draw[panel] (0,4.4) rectangle (7.8,10.9);
+\draw[panel] (8.2,4.4) rectangle (16,10.9);
+\draw[panel] (0,0) rectangle (7.8,3.9);
+\draw[panel] (8.2,0) rectangle (16,3.9);
+
+% ---------------------------------------------------------------- a: FedAvg
+\node[anchor=west] at (0.15,10.58) {\textbf{a\quad FedAvg}, one round};
+\node[box, minimum width=3.0cm, minimum height=0.6cm] (g) at (3.7,9.75) {\textbf{Global model}};
+\cl{c1}{0.8}{ReplaceBG}{\V{met/fl/steps/ReplaceBG}}
+\cl{c2}{2.25}{WISDM}{\V{met/fl/steps/WISDM}}
+\cl{c3}{3.7}{CITY}{\V{met/fl/steps/CITY}}
+\cl{c4}{5.15}{T1D-UOM}{\V{met/fl/steps/T1D-UOM}}
+\cl{c5}{6.6}{ARISES}{\V{met/fl/steps/ARISES}}
+\draw[cSecond, line width=0.6pt] (g.south) -- (3.7,9.0);
+\draw[cSecond, line width=0.6pt] (0.8,9.0) -- (6.6,9.0);
+\foreach \x in {0.8,2.25,3.7,5.15,6.6} {\draw[arr] (\x,9.0) -- (\x,8.525);}
+\node[box, minimum width=4.4cm, minimum height=0.6cm] (avg) at (3.7,6.45)
+  {\textbf{Weighted average of the client models}};
+\draw[cSecond, line width=0.6pt] (0.8,7.0) -- (6.6,7.0);
+\foreach \x in {0.8,2.25,3.7,5.15,6.6} {\draw[cSecond, line width=0.6pt] (\x,7.475) -- (\x,7.0);}
+\draw[arr] (3.7,7.0) -- (avg.north);
+\draw[arr] (avg.east) -- (7.5,6.45) -- (7.5,9.75) -- (g.east);
+\node[note, rotate=90, anchor=north] at (7.52,8.1) {the next global model};
+\node[num] at (3.35,9.22) {1};
+\node[num] at (0.3,8.78) {2};
+\node[num] at (1.22,6.45) {3};
+\node[num] at (0.3,5.62) {1};
+\node[anchor=west, font=\fs] at (0.5,5.62) {The server sends the global model to every client.};
+\node[num] at (0.3,5.22) {2};
+\node[anchor=west, font=\fs] at (0.5,5.22)
+  {Each client trains it on its own data, for its share of \V{met/fl/steps} steps.};
+\node[num] at (0.3,4.82) {3};
+\node[anchor=west, font=\fs] at (0.5,4.82)
+  {The server averages the client models, weighted by training windows.};
+
+% ---------------------------------------------------------------- b: FedDF
+\node[anchor=west] at (8.35,10.58) {\textbf{b\quad FedDF}, a FedAvg round followed by distillation};
+\node[soft, minimum width=3.4cm, minimum height=0.6cm] (bar) at (11.3,9.75) {Steps 1 and 2 of FedAvg};
+\node[client, minimum width=2.3cm, minimum height=0.75cm] (te) at (11.3,8.55) {\textbf{Five client models}};
+\node[box, minimum width=2.3cm, minimum height=0.75cm] (st) at (11.3,6.75) {\textbf{Averaged model}};
+\node[pool, minimum width=1.35cm, minimum height=0.95cm] (pl) at (9.05,7.65)
+  {{\fs\bfseries Public pool}\\[-1pt]\sub{windows}};
+\node[box, minimum width=2.15cm, minimum height=0.75cm] (ft) at (13.75,8.55)
+  {\fs Weighted mean of\\[-1pt]\fs the five forecasts};
+\node[box, minimum width=2.15cm, minimum height=0.75cm] (fs) at (13.75,6.75)
+  {\fs Forecast of the\\[-1pt]\fs averaged model};
+\node[box, minimum width=0.85cm, minimum height=0.55cm] (mse) at (15.4,7.65) {\fs MSE};
+\draw[arr] (bar.south) -- (te.north);
+\draw[arr] (10.75,8.175) -- (10.75,7.125);
+\node[note, anchor=west] at (10.82,7.42) {average};
+\draw[arr] (pl.north east) -- (10.15,8.45);
+\draw[arr] (pl.south east) -- (10.15,6.85);
+\draw[arr] (te.east) -- (ft.west);
+\draw[arr] (st.east) -- (fs.west);
+\draw[arr] (ft.east) -- (15.4,8.55) -- (mse.north);
+\draw[arr] (fs.east) -- (15.4,6.75) -- (mse.south);
+\draw[arr, dashed] (mse.west) -- (11.95,7.65) -- (11.95,7.125);
+\node[note, anchor=south] at (13.45,7.67) {trains it for \V{met/distill/steps} steps};
+\node[box, minimum width=5.4cm, minimum height=0.6cm] (out) at (11.3,5.55)
+  {\textbf{After distillation: the next global model}};
+\draw[arr] (11.3,6.375) -- (out.north);
+\node[anchor=west, font=\fs] at (8.4,4.82)
+  {The target is the forecast of the client models, not the readings of the pool.};
+
+% ---------------------------------------------------------------- c: CL
+\node[anchor=west] at (0.15,3.58) {\textbf{c\quad CL}, all client-site data in one place};
+\draw[cLine, fill=cPanel, line width=0.5pt, rounded corners=2pt] (0.8,2.18) rectangle (7.0,3.02);
+\ch{client}{1.46}{ReplaceBG}
+\ch{client}{2.68}{WISDM}
+\ch{client}{3.9}{CITY}
+\ch{client}{5.12}{T1D-UOM}
+\ch{client}{6.34}{ARISES}
+\node[box, minimum width=4.4cm, minimum height=0.75cm] (mc) at (3.9,1.25)
+  {\textbf{One model, one optimiser}\\[-1pt]\sub{\V{met/cl/steps} steps per round}};
+\draw[arr] (3.9,2.18) -- (mc.north);
+\node[anchor=west, font=\fs] at (0.2,0.42) {Each cohort gets the same number of steps as in FedAvg.};
+
+% ---------------------------------------------------------------- d: CL + pool
+\node[anchor=west] at (8.35,3.58) {\textbf{d\quad CL + pool}, the public pool as a sixth training set};
+\draw[cLine, fill=cPanel, line width=0.5pt, rounded corners=2pt] (8.4,2.18) rectangle (15.8,3.02);
+\ch{client}{9.05}{ReplaceBG}
+\ch{client}{10.27}{WISDM}
+\ch{client}{11.49}{CITY}
+\ch{client}{12.71}{T1D-UOM}
+\ch{client}{13.93}{ARISES}
+\ch{pool}{15.15}{Public pool}
+\node[box, minimum width=4.4cm, minimum height=0.75cm] (md) at (12.1,1.25)
+  {\textbf{One model, one optimiser}\\[-1pt]\sub{\V{met/clpool/steps} steps per round}};
+\draw[arr] (12.1,2.18) -- (md.north);
+\node[anchor=west, font=\fs] at (8.4,0.42) {The targets on the pool are its own readings. It is not used for validation.};
+\end{tikzpicture}
+\end{document}

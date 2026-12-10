@@ -1,0 +1,51 @@
+% figures/src/fig_met_model.tex : the forecasting model with seven days of context (Methods, fig:met-model).
+% Bottom row: the CGM record of one person as the model reads it (time runs to the right, not to scale).
+\input{figures/src/met_common}
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm]
+% --- CGM record
+\node[soft, minimum width=4.5cm, minimum height=0.8cm, anchor=south west] (ta) at (0,0)
+  {\textbf{\V{met/hist/days2} days}\\[-1pt]\sub{\V{met/hist/min2}-minute bins}};
+\node[soft, minimum width=3.2cm, minimum height=0.8cm, anchor=south west] (tb) at (4.6,0)
+  {\textbf{\V{met/hist/hours1} hours}\\[-1pt]\sub{\V{met/hist/min1}-minute bins}};
+\node[soft, minimum width=3.4cm, minimum height=0.8cm, anchor=south west] (tc) at (7.9,0)
+  {\textbf{Last \V{met/ctx/hours} hours}\\[-1pt]\sub{every reading, \V{met/grid/min} minutes apart}};
+\node[soft, dashed, minimum width=3.9cm, minimum height=0.8cm, anchor=south west] (td) at (12.1,0)
+  {\textbf{Next \V{met/pred/min} minutes, \V{met/pred/steps} steps}\\[-1pt]
+   \sub{last real reading + predicted change}};
+\draw[cInk, line width=0.8pt] (11.7,-0.24) -- (11.7,1.0);
+\node[note, anchor=north] at (11.7,-0.3) {forecast origin};
+\draw[cSecond, line width=0.5pt] (0,-0.12) -- (0,-0.24) -- (7.8,-0.24) -- (7.8,-0.12);
+\node[note, anchor=north] at (3.9,-0.3) {history (left out in the six-hour model)};
+\draw[cSecond, line width=0.5pt] (7.9,-0.12) -- (7.9,-0.24) -- (11.3,-0.24) -- (11.3,-0.12);
+\node[note, anchor=north] at (9.6,-0.3) {context};
+
+% --- tokens
+\node[box, minimum width=7.8cm, minimum height=1.1cm, anchor=south west] (ka) at (0,1.5)
+  {\textbf{\V{met/hist/tokens} history tokens}\\[-1pt]
+   \sub{one per bin, with six statistics of the real readings of the bin:}\\[-1.5pt]
+   \sub{mean, SD, minimum, maximum, last minus first, share of readings present}};
+\node[box, minimum width=3.4cm, minimum height=1.1cm, anchor=south west] (kc) at (7.9,1.5)
+  {\textbf{\V{met/ctx/steps} context tokens}\\[-1pt]\sub{one per reading}};
+\node[box, minimum width=3.0cm, minimum height=1.1cm, anchor=south west] (kd) at (12.1,1.5)
+  {\textbf{Decoder input}\\[-1pt]\sub{last \V{met/label} readings,}\\[-1.5pt]\sub{\V{met/pred/steps} empty positions}};
+\draw[arr] (2.25,0.8) -- (2.25,1.5);
+\draw[arr] (6.2,0.8) -- (6.2,1.5);
+\draw[arr] (9.6,0.8) -- (9.6,1.5);
+
+% --- encoder and decoder
+\node[box, fill=cPanel, minimum width=11.3cm, minimum height=0.9cm, anchor=south west] (enc) at (0,3.3)
+  {\textbf{Encoder}\\[-1pt]\sub{\V{met/model/elayers} layers, model dimension \V{met/model/dmodel},
+   \V{met/model/heads} attention heads}};
+\node[box, fill=cPanel, minimum width=3.9cm, minimum height=0.9cm, anchor=south west] (dec) at (12.1,3.3)
+  {\textbf{Decoder}\\[-1pt]\sub{\V{met/model/dlayers} layer}};
+\draw[arr] (3.9,2.6) -- (3.9,3.3);
+\draw[arr] (9.6,2.6) -- (9.6,3.3);
+\draw[arr] (13.6,2.6) -- (13.6,3.3);
+\draw[arr] (enc.east) -- (dec.west);
+
+% --- output
+\draw[arr] (15.55,3.3) -- (15.55,0.8);
+\node[note, rotate=90, anchor=south] at (15.5,2.05) {predicted change};
+\end{tikzpicture}
+\end{document}

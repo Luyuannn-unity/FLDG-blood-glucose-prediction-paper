@@ -286,6 +286,30 @@ The author runs one session per section at the same time. To keep them from over
   - Dropped on the author's word: the T1D-UOM exception to distillation, the ABC4D finetuning limit, the guess
     about why two-hour forecasts transfer worse, and any note that ARISES and ABC4D come from one centre.
 
+- 2026-12-10, Methods (shortened with the author: less detail, more figures):
+  - Three diagrams, as TikZ sources in `figures/src/fig_met_*.tex`, built by `make_method_figures.py` (run it after
+    `make_numbers.py`, with pdflatex on the path; `--png DIR` for copies to look at). Every number in them is a
+    `\V{...}` macro. Labels: `fig:met-sites` (institutions, datasets and the three groups: **to Results, this is the
+    design figure you asked about**), `fig:met-model` (the seven-day model), `fig:met-train` (a FedAvg, b FedDF,
+    c CL, d CL + pool). Colours as in the Results figures: blue client-site data, orange the public pool. Aqua is
+    new sites.
+  - Tables: `tab:met-data` lost its "Used at" column and its group column now says Client site / New site /
+    Public pool. New `tab:met-settings` (model and training settings). `tab:met-models` lost its "Trained at"
+    column. In a draft build the Methods tables are Tables 1 to 3 and the Methods figures are Figures 5 to 7.
+  - Author's term: the group is the **public pool**, not "pool". The model name "CL + pool" is unchanged.
+  - Methods now says "federated models" (FedAvg, FedDF), "centralised references" (CL, CL + pool) and "local model".
+  - Cut from the Methods text on the author's word. A section that needs one must say it itself: the cohort
+    descriptions (table only), the 15-minute sensors, flags and causal inputs, the off-grid rule, how the
+    normalisation was computed across sites, the order of batches, what a task is, the GPUs, the size of the run,
+    and that weights repeat only on the same GPU type. The model text covers the seven-day model. The six-hour
+    model has one sentence. The 100-round check is not mentioned.
+  - What ran where is now one paragraph ("Federated system") and `fig:met-sites`: three institutions, the datasets
+    each held, CL and CL + pool at Imperial on copies of the public client sites and the public pool, distillation
+    at UCL.
+  - To Discussion (your question on ages): `tab:met-data` has short population labels only. T1D-UOM and ARISES are
+    "UK, adults". No ages are given for them.
+  - Not checked: npj's limit on display items. The paper now has 7 figures and 4 tables.
+
 ### 1b. Citation checks
 
 The author checks every citation by hand. `citation_checks/` holds one file per section with every cited

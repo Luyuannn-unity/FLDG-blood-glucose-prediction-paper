@@ -1,0 +1,38 @@
+% figures/src/met_common.tex : shared preamble of the Methods diagrams (TikZ, standalone).
+% Built by make_method_figures.py from paper/fl_cgm/, so generated/numbers.tex resolves.
+% Every number in a diagram is a V macro of generated/numbers.tex. Do not type numbers.
+% Colours follow make_figures.py: blue = client-site data, orange = the public pool. Aqua (slot 3 of the same
+% palette) = new sites. Text is always ink, never a series colour.
+\documentclass[tikz,border=1.5pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\usetikzlibrary{arrows.meta,calc,positioning}
+\makeatletter
+\newcommand{\V}[1]{\@ifundefined{n@#1}{\textcolor{red}{\textbf{??\detokenize{#1}}}}{\csname n@#1\endcsname}}
+\makeatother
+\input{generated/numbers.tex}
+
+\definecolor{cBlue}{HTML}{257DE0}   \definecolor{cBlueL}{HTML}{E6F1FD}
+\definecolor{cOrange}{HTML}{F47230} \definecolor{cOrangeL}{HTML}{FDEADF}
+\definecolor{cAqua}{HTML}{00B894}   \definecolor{cAquaL}{HTML}{DFF6F1}
+\definecolor{cInk}{HTML}{191919}    \definecolor{cSecond}{HTML}{666666}
+\definecolor{cLine}{HTML}{C2C2C2}   \definecolor{cPanel}{HTML}{F5F5F5}
+
+\newcommand{\fm}{\fontsize{7}{8.6}\selectfont}      % main label
+\newcommand{\fs}{\fontsize{6}{7.4}\selectfont}      % small label
+\newcommand{\sub}[1]{{\fs\color{cSecond}#1}}        % secondary line inside a box
+
+\tikzset{
+  every node/.style={font=\fm, text=cInk, inner sep=2.5pt},
+  box/.style={draw=cSecond, fill=white, line width=0.5pt, rounded corners=2pt, align=center},
+  soft/.style={draw=cLine, fill=cPanel, line width=0.5pt, rounded corners=2pt, align=center},
+  client/.style={draw=cBlue, fill=cBlueL, line width=0.7pt, rounded corners=2pt, align=center},
+  newsite/.style={draw=cAqua, fill=cAquaL, line width=0.7pt, rounded corners=2pt, align=center},
+  pool/.style={draw=cOrange, fill=cOrangeL, line width=0.7pt, rounded corners=2pt, align=center},
+  panel/.style={draw=cLine, line width=0.5pt, rounded corners=4pt},
+  arr/.style={-{Stealth[length=4pt,width=3.4pt]}, line width=0.6pt, draw=cSecond},
+  darr/.style={{Stealth[length=4pt,width=3.4pt]}-{Stealth[length=4pt,width=3.4pt]}, line width=0.6pt, draw=cSecond},
+  note/.style={font=\fs, text=cSecond, align=center, inner sep=1pt},
+  num/.style={circle, fill=cInk, text=white, font=\fs\bfseries, inner sep=0.9pt, minimum size=9pt},
+}

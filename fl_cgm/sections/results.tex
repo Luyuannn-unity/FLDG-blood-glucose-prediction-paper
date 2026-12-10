@@ -50,8 +50,8 @@ are their centralised partners. The two blocks have different scales.}
 
 \subsubsection*{Federated models beat the local models of the client sites}
 
-We compare it with the federated models with models trained locally on each individual client site in two places: at
-its own site, and at the four new sites, where no model had trained. The local models that the \textbf{new sites} trained for
+We compare the federated models with models trained locally at each client site, in two places: at
+the client site itself, and at the four new sites, where no model had trained. The local models that the \textbf{new sites} trained for
 themselves are a different baseline, and we turn to them in the next section.
 
 The gain from FL depended on how much data a site had, so we group the sites by size. We call a site small if it
@@ -144,7 +144,7 @@ error than the best single-site model at every new site and horizon. The same he
 centralised models. Over the three large new sites at 30 minutes, FedAvg minus the best single-site model was
 \D{single/30/FedAvgvsbest/pubmean}~mg/dL and FedDF minus it was \D{single/30/FedDFvsbest/pubmean}.
 
-ABC4D, the smallest cohort of \V{data/ABC4D/patients} people, gained the most from a federated model. FedDF minus the local model was
+ABC4D, the smallest new site with \V{data/ABC4D/patients} people, gained the most from a federated model. FedDF minus the local model was
 \D{new_vs_local/30/FedDFvsLocal/ABC4D}~mg/dL at 30 minutes and \D{new_vs_local/120/FedDFvsLocal/ABC4D} at 120
 minutes. A borrowed model already helped there: the best single-site model (\V{single/30/bestname/ABC4D}) minus the local model
 was \D{single/30/bestvsLocal/ABC4D}~mg/dL at 30 minutes. FedDF was better still: FedDF minus that model was

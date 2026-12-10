@@ -68,8 +68,6 @@ class Macros:
 # --- Methods session (2026-12-09): the settings of the run and the dataset table of the Methods.
 # Settings are read from the campaign files that built the runs, and each is asserted to be the same in every run
 # it is quoted for, so the Methods text cannot drift from what ran. Keys: met/... ; table: generated/tab_met_data.tex.
-MET_USED_AT = {"ReplaceBG": "UCL", "WISDM": "UCL", "CITY": "UCL", "T1D-UOM": "Newcastle", "ARISES": "Imperial",
-               "ABC4D": "Imperial", "Flair": "UCL", "RT-CGM": "UCL", "SENCE": "UCL"}
 MET_ACCESS = {"ARISES": "proprietary", "ABC4D": "proprietary", "OhioT1DM": "data use agreement"}   # others: public
 MET_CITE = {"ReplaceBG": "aleppo2017replacebg", "WISDM": "pratley2020wisdm", "CITY": "laffel2020city",
             "T1D-UOM": "alsuhaymi2025t1duom", "ARISES": "zhu2022arises", "ABC4D": "abc4d_nct",
@@ -230,7 +228,7 @@ def methods_block(M, j):
         if rot["slow_sensor_patients"]:
             M.put(f"met/slow/{c}", str(rot["slow_sensor_patients"]))
         M.put(f"met/val/{c}", str(rot["n_val"]))
-        rows.append(f"{c} & {'Client site' if c in CLIENTS else 'New site'} & {MET_USED_AT[c]} & {NOTE[c]} & "
+        rows.append(f"{c} & {'Client site' if c in CLIENTS else 'New site'} & {NOTE[c]} & "
                     f"{comma(n)} & {comma(round(days))} & {rng(ppr)} / {rot['n_val']} & "
                     f"{MET_ACCESS.get(c, 'public')} & \\cite{{{MET_CITE[c]}}} \\\\")
         if c == CLIENTS[-1]:
@@ -242,7 +240,7 @@ def methods_block(M, j):
     assert set(people) == set(pool["real_days_by_source"]) == set(MET_POOL_NOTE)
     rows.append("\\addlinespace")
     for s in sorted(people, key=lambda s: -pool["real_days_by_source"][s]):
-        rows.append(f"{s} & Pool & UCL, Imperial & {MET_POOL_NOTE[s]} & {comma(people[s])} & "
+        rows.append(f"{s} & Public pool & {MET_POOL_NOTE[s]} & {comma(people[s])} & "
                     f"{comma(round(pool['real_days_by_source'][s]))} & -- & {MET_ACCESS.get(s, 'public')} & "
                     f"\\cite{{{MET_CITE[s]}}} \\\\")
     M.put("met/pool/dua", str(sum(MET_ACCESS.get(s) == "data use agreement" for s in people)))

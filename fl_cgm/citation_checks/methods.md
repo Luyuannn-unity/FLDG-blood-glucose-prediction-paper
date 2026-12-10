@@ -1,7 +1,11 @@
 # Citation checks: Methods
 
-Section file: `sections/methods.tex` (lines as of 2026-12-09). 8 cited sentences in the text and 17 dataset rows in
-Table `tab:met-data` (body `generated/tab_met_data.tex`, written by `make_numbers.py`). 24 references.
+Section file: `sections/methods.tex` (lines as of 2026-12-10, after the section was shortened). 5 cited places in
+the text and captions and 17 dataset rows in Table `tab:met-data` (body `generated/tab_met_data.tex`, written by
+`make_numbers.py`). 24 references, the same as on 2026-12-09: no reference was added or dropped.
+Changed on 2026-12-10: the cohort sentences are gone from the text, so the cohort references are now carried by the
+table rows only (Nos. 1 to 3). The MetaboNet sentence moved into the table caption (No. 4). Adam moved into
+Table `tab:met-settings` (No. 6). One new cited sentence: "FedDF was proposed for classification" (No. 8).
 Checked by Claude on 2026-12-09. Metadata: Crossref API (arXiv API where said). Abstracts: PubMed or arXiv unless a
 line says otherwise. The MetaboNet paper was read in full (the author's PDF, arXiv v2 of 2026-04-22: Table 1, the
 text and the reference list). No other paper was read in full. Format and rules: `README.md` in this folder.
@@ -22,31 +26,34 @@ CTR3 is cited as the Jaeb dataset, as MetaboNet cites it (No. 10), not as Anders
 
 ---
 
-## Cohorts
+## Table `tab:met-data`, cohort rows (the "Ref." and "Population" columns)
 
-### 1. L25-27  "ReplaceBG, WISDM, CITY, RT-CGM, SENCE and Flair are datasets from clinical trials."
+The text no longer says that these are clinical trials. Each reference now carries only the source of its row and
+the row's population label.
+
+### 1. Rows ReplaceBG, WISDM, CITY, RT-CGM, SENCE, Flair
 
 **[aleppo2017replacebg]** Aleppo et al., Diabetes Care 2017. https://doi.org/10.2337/dc16-2482
-- Carries: ReplaceBG is a clinical trial. Table label "adults, pump".
+- Carries: the source of the row. Table label "adults, pump".
 - Evidence (abstract): "A randomized noninferiority clinical trial"; participants "were ≥18 years of age ... used an insulin pump".
 - Fit: good. The trial randomised 226 people. Our build has 208, as MetaboNet's Table 1 (N 208, "RCT", age 44.1 ± 13.7,
   Dexcom G4). MetaboNet cites the Jaeb dataset page (public.jaeb.org/dataset/546), which has the trial's title.
 - [ ] checked by the author
 
 **[pratley2020wisdm]** Pratley et al., JAMA 2020 (WISDM). https://doi.org/10.1001/jama.2020.6928
-- Carries: WISDM is a clinical trial. Table label "adults 60 and over".
+- Carries: the source of the row. Table label "adults 60 and over".
 - Evidence (abstract): "Randomized clinical trial ... among 203 adults at least 60 years of age with type 1 diabetes".
 - Fit: good. 203 randomised, 206 in the public data package and in our build. "53% insulin pump use" in the abstract.
 - [ ] checked by the author
 
 **[laffel2020city]** Laffel et al., JAMA 2020 (CITY). https://doi.org/10.1001/jama.2020.6940
-- Carries: CITY is a clinical trial. Table label "age 14 to 24".
+- Carries: the source of the row. Table label "age 14 to 24".
 - Evidence (abstract): "Randomized clinical trial ... including 153 individuals aged 14 to 24 years with type 1 diabetes".
 - Fit: good. 153 people, as in our build.
 - [ ] checked by the author
 
 **[jdrf2008rtcgm]** JDRF CGM Study Group, N Engl J Med 2008. https://doi.org/10.1056/NEJMoa0805017
-- Carries: RT-CGM is a clinical trial (the main cohort).
+- Carries: the source of the row (the main cohort).
 - Evidence (abstract): "we randomly assigned 322 adults and children who were already receiving intensive therapy for type 1 diabetes"; age groups from "8 to 14 years".
 - Fit: good for 322 of the 451 people of the data package.
 - [ ] checked by the author
@@ -60,44 +67,46 @@ CTR3 is cited as the Jaeb dataset, as MetaboNet cites it (No. 10), not as Anders
 - [ ] checked by the author
 
 **[sence2021cgm]** SENCE Study Group, Diabetes Care 2021. https://doi.org/10.2337/dc20-1060
-- Carries: SENCE is a clinical trial. Table label "children 2 to 7".
+- Carries: the source of the row. Table label "children 2 to 7".
 - Evidence (abstract): "6-month, randomized controlled trial including 143 youth 2 to <8 years of age with type 1 diabetes".
 - Fit: good. 143 in the abstract, 144 in the data package and our build.
 - [ ] checked by the author
 
 **[bergenstal2021flair]** Bergenstal et al., Lancet 2021 (FLAIR). https://doi.org/10.1016/S0140-6736(20)32514-9
-- Carries: Flair is a clinical trial. Also L32-33 "Everyone in Flair used automated insulin delivery" and the table label.
+- Carries: the source of the row. Table label "automated insulin delivery".
 - Evidence (abstract): "multinational, randomised, crossover trial ... individuals aged 14-29 years old"; each person used "a MiniMed 670G hybrid closed-loop system" and "the investigational advanced hybrid closed-loop system" in turn.
 - Fit: good. MetaboNet's Table 1: N 113, "Randomized, open-label, crossover", age 19.3 ± 4.2. MetaboNet cites the
   Jaeb dataset page (public.jaeb.org/dataset/566, bib key `jaeb_flair`). We cite the trial paper.
 - [ ] checked by the author
 
-### 2. L27  "T1D-UOM was recorded in daily life."
+### 2. Row T1D-UOM  "UK, adults"
 
 **[alsuhaymi2025t1duom]** Alsuhaymi et al., Scientific Data 2025. https://doi.org/10.1038/s41597-025-05695-1
-- Carries: that the data are not from a trial.
+- Carries: the source of the row and the label.
 - Evidence (abstract): "longitudinal (3-month) real-world data collected from 17 PwT1D participants".
-- Fit: good for the sentence. The abstract says 17 people. Our build has 14, as MetaboNet's Table 1 (N 14, "Real-world
+- Fit: good for the source. The abstract says 17 people. Our build has 14, as MetaboNet's Table 1 (N 14, "Real-world
   observational", age 46.6 ± 15.2, median 50, so "adults" holds). "UK" is in neither source.
 - [ ] checked by the author
 
-### 3. L27-28  "ARISES and ABC4D come from studies at Imperial College London."
+### 3. Rows ARISES and ABC4D  "UK, adults"
 
 **[zhu2022arises]** Zhu et al., npj Digital Medicine 2022. https://doi.org/10.1038/s41746-022-00626-5
-- Carries: ARISES is a study. Table label "UK, adults".
+- Carries: the source of the row. Table label "UK, adults".
 - Evidence (abstract): "a six-week longitudinal study in 12 T1D adults using CGM and a clinically validated wearable sensor wristband (NCT ID: NCT03643692)".
 - Fit: good for "study", "adults" and 12 people. "Imperial College London" and "UK" are not in the abstract (the
   authors' address was not checked).
 - [ ] checked by the author
 
 **[abc4d_nct]** Imperial College London, ClinicalTrials.gov NCT02053051 (registry entry, bib entry from the old paper).
-- Carries: ABC4D is a study at Imperial.
+- Carries: the source of the row.
 - Evidence (earlier check): the bib entry names Imperial College London as the sponsor. The registry page was not opened today.
 - Fit: check. A registry entry, not a paper. The author accepted this reference on 2026-12-09. The table label
   "UK, adults" has no source seen.
 - [ ] checked by the author
 
-### 4. L28-30  "We took ReplaceBG, Flair and T1D-UOM from the MetaboNet collection, and WISDM, CITY, RT-CGM and SENCE from the data packages of the trials."
+## Caption of Table `tab:met-data`
+
+### 4. L53-54  "ReplaceBG, Flair and T1D-UOM were taken from the MetaboNet collection, and WISDM, CITY, RT-CGM and SENCE from the data packages of the trials."
 
 **[wolff2026metabonet]** Wolff et al., J Diabetes Sci Technol 2026 (MetaboNet). https://doi.org/10.1177/19322968261441637 (read at https://arxiv.org/abs/2601.11505)
 - Carries: MetaboNet is a collection of public type 1 diabetes datasets.
@@ -108,7 +117,7 @@ CTR3 is cited as the Jaeb dataset, as MetaboNet cites it (No. 10), not as Anders
 
 ## Forecasting model
 
-### 5. L94-95  "The model is a transformer with an encoder and a decoder, after GPFormer."
+### 5. L88-89  "The model is a transformer with an encoder and a decoder, similar to GPFormer."
 
 **[vaswani2017attention]** Vaswani et al., NeurIPS 2017. https://arxiv.org/abs/1706.03762
 - Carries: what a transformer is.
@@ -117,7 +126,7 @@ CTR3 is cited as the Jaeb dataset, as MetaboNet cites it (No. 10), not as Anders
 - [ ] checked by the author
 
 **[zhu2024gpformer]** Zhu et al., IEEE J Biomed Health Inform 2025 (GPFormer). https://doi.org/10.1109/JBHI.2024.3428921
-- Carries: our model follows GPFormer.
+- Carries: our model is similar to GPFormer (the author's wording, 2026-12-10).
 - Evidence (abstract, as in `introduction.md` No. 5): "GPFormer, a Transformer-based zero-shot learning method designed for multi-horizon glucose prediction".
 - Fit: loose. The abstract does not describe the layers. Our model code says it was adapted from the GPFormer code
   (`gpformer_model.py`, first lines). Our settings differ from the paper's (loss, history tokens, change target).
@@ -125,7 +134,7 @@ CTR3 is cited as the Jaeb dataset, as MetaboNet cites it (No. 10), not as Anders
 
 ## Training
 
-### 6. L112  "All models were trained with Adam at a learning rate of 10^-4, without weight decay, in batches of 240 windows."
+### 6. L141, Table `tab:met-settings`, row Optimiser  "Adam, learning rate 10^-4, no weight decay"
 
 **[kingma2014adam]** Kingma and Ba, arXiv:1412.6980, 2014. https://arxiv.org/abs/1412.6980
 - Carries: what Adam is.
@@ -133,22 +142,25 @@ CTR3 is cited as the Jaeb dataset, as MetaboNet cites it (No. 10), not as Anders
 - Fit: good. Cited as the arXiv preprint. Many papers cite it as ICLR 2015, which was not confirmed here.
 - [ ] checked by the author
 
-### 7. L125  "FedAvg." (the heading of the paragraph that describes the method)
+### 7. L165  "FedAvg." (the heading of the paragraph that describes the method, with Eq. 1)
 
 **[mcmahan2017fedavg]** McMahan et al., AISTATS 2017. https://arxiv.org/abs/1602.05629
 - Carries: the method.
 - Evidence (abstract, as in `introduction.md` No. 13): "learns a shared model by aggregating locally-computed updates".
-- Fit: good for the idea. Our variant differs: Adam at the clients with its state kept, and steps per client set by
-  data size. These are described in the text and come from our code.
+- Fit: good for the idea. Eq. 1 (the average of the client weights, weighted by n_k / n) is the paper's rule with
+  our n_k = training windows. Our variant differs: Adam at the clients with its state kept, and steps per client set
+  by data size. These are described in the text and come from our code.
 - [ ] checked by the author
 
-### 8. L131  "FedDF." (the heading of the paragraph that describes the method)
+### 8. L178 "FedDF." (the heading of the paragraph) and L190-191 "FedDF was proposed for classification."
 
 **[lin2020feddf]** Lin et al., NeurIPS 2020 (FedDF). https://arxiv.org/abs/2006.07242
-- Carries: the method.
+- Carries: the method, and that the paper is about classification.
 - Evidence (abstract, as in `introduction.md` No. 18): "training the central classifier through unlabeled data on the outputs of the models from the clients".
-- Fit: good for the idea. The paper is about classification. Ours is a regression form: the target is the weighted
-  mean forecast, with a squared-error loss (`fl/tasks.py`, `distill`). The paper was not read for its settings.
+- Fit: good for the idea and for "classification" (the abstract says "central classifier"). Ours is a regression
+  form: the target is the weighted mean forecast (Eq. 2), with a squared-error loss (`fl/tasks.py`, `distill`). The
+  sentence "FedDF adds a distillation step after the averaging" is our short description of the paper's "ensemble
+  distillation for model fusion". The paper was not read for its settings.
 - [ ] checked by the author
 
 ## Table `tab:met-data`, pool rows (the "Ref." and "Population" columns)
@@ -232,44 +244,52 @@ CTR3 is cited as the Jaeb dataset, as MetaboNet cites it (No. 10), not as Anders
 
 ## Claims without a citation
 
-- L34-35 "RT-CGM holds readings from a sensor that records every ten minutes." The sensor is the FreeStyle
-  Navigator (`data/build_diadata.py`, `DROP_DEVICE`). No source for its ten-minute interval is cited.
-- L36-37 "people wore a sensor that records every 15 minutes." We infer this from the data (over half of a person's
-  grid points are filled, `data/make_rotations.py`). No device paper is cited.
-- L30, L41 and the Access column: "ARISES and ABC4D are proprietary", "OhioT1DM is released under a data use
-  agreement", "the other ... are public". The author's statement (2026-12-09). MetaboNet's Table 1 agrees where it
-  covers a dataset: OhioT1DM "DUA-restricted"; ReplaceBG, Flair and CTR3 "Public by JAEB DUA"; T1D-UOM, BrisT1D,
-  HUPA-UCM and ShanghaiT1DM "CC BY 4.0". "Public by JAEB DUA" means free to download under Jaeb's terms of use,
-  which ask for an attribution sentence in any publication (seen on public.jaeb.org/dataset/581). The terms of
-  WISDM, CITY, SENCE, RT-CGM, CLVer, SHD and D1NAMO were not checked here.
-- L44-45 the ethics approval (Project ID 1665). Copied from the old paper. Confirmed by the author on 2026-12-09.
-- L71 "A value off that grid is not a sensor reading." Our own reasoning (`data/build_cohorts.py`, step 4).
+- L54-55 (table caption) "In RT-CGM, readings from a sensor that records every ten minutes were left out." The sensor
+  is the FreeStyle Navigator (`data/build_diadata.py`, `DROP_DEVICE`). No source for its ten-minute interval is cited.
+- The name "public pool" (L41, the author's term) and the Access column: "proprietary" (ARISES, ABC4D), "data use agreement"
+  (OhioT1DM), "public" (the rest). The author's statement (2026-12-09). MetaboNet's Table 1 agrees where it covers
+  a dataset: OhioT1DM "DUA-restricted"; ReplaceBG, Flair and CTR3 "Public by JAEB DUA"; T1D-UOM, BrisT1D, HUPA-UCM
+  and ShanghaiT1DM "CC BY 4.0". "Public by JAEB DUA" means free to download under Jaeb's terms of use, which ask for
+  an attribution sentence in any publication (seen on public.jaeb.org/dataset/581). The terms of WISDM, CITY, SENCE,
+  RT-CGM, CLVer, SHD and D1NAMO were not checked here. One dataset of the "public pool", OhioT1DM, is under a data
+  use agreement. The table's Access column says so, the text does not.
+- L46-47 the ethics approval (Project ID 1665). Copied from the old paper. Confirmed by the author on 2026-12-09.
+- No longer in the text (2026-12-10): the 15-minute sensor of T1D-UOM, the people on automated insulin delivery in
+  WISDM and CITY, and the off-grid rule for the mmol/L cohorts.
 
 ## Claims from our own results or code
 
-- Every setting printed by a `\V{met/...}` macro: `make_numbers.py`, `methods_block`. It reads
-  `redo_imperial/campaigns/real1/campaign.json` and `campaigns/realft/campaign.json` and fails if a setting is not
-  the same in every run it is quoted for. It also checks that the public Local models, trained in other campaigns
-  (expLC, real_local, expArch, expArch2, real_local6h), used the same step budget, rounds, patience, learning rate,
-  batch size and model options.
-- L33-34 the 4 and 9 people in WISDM and CITY: `data/cohorts/<cohort>/build_stats.json`, `aid_patients`.
-- L35-36 "355 of 451 people": `data/cohorts/RT-CGM/build_stats.json` (`patients_in_source` plus the 96 people left
+- Every setting printed by a `\V{met/...}` macro, in the text, in Tables `tab:met-settings` and `tab:met-models` and
+  in the three diagrams: `make_numbers.py`, `methods_block`. It reads `redo_imperial/campaigns/real1/campaign.json`
+  and `campaigns/realft/campaign.json` and fails if a setting is not the same in every run it is quoted for. It also
+  checks that the public local models, trained in other campaigns (expLC, real_local, expArch, expArch2,
+  real_local6h), used the same step budget, rounds, patience, learning rate, batch size and model options. Settings
+  written as words rest on its assertions: Adam, no weight decay, mean squared error, bfloat16, a new optimiser for
+  each distillation (`fl/tasks.py`, `distill`), validation weighted by training windows.
+- The diagrams (`figures/src/fig_met_*.tex`, built by `make_method_figures.py`) hold no typed number. The build fails
+  if a macro is missing.
+- Fig. `fig:met-sites` and L251-257, who held what: `redo_imperial/REAL_RUN/README.md` and the site entries of
+  `campaigns/real1/campaign.json`. CL and CL + pool at Imperial, the distillation at UCL: the same files.
+- L54-55 "355 of 451 people": `data/cohorts/RT-CGM/build_stats.json` (`patients_in_source` plus the 96 people left
   with no reading).
-- L67-72 preprocessing: `redo_imperial/data/build_cohorts.py` (module docstring, steps 1 to 4).
-- L74-79 windows and causal inputs: `data/make_h120.py`, `data_utils_gpformer.py` (`causal_context`).
-- L81-85 rotations: `data/make_rotations.py`.
-- L87-90 standardisation: `fl/common.py` (`cohort_sums`), run field `norm_from` in the campaign file.
-- L94-108 the model: `gpformer_model.py`, `history_gpformer.py` (docstring).
-- L114-115 "drew the batches of a cohort in the same order": `fl/common.py` (`Stream`), `fl/tasks.py` (`_set_streams`,
-  `central_step`: the stream key is the cohort name in both).
-- L117-121 rounds, validation, stopping: `fl/state.py` (`_advance_fl`, `_advance_central`, `_sel_score`, `early_stop`).
-- L131-136 FedDF: `fl/tasks.py` (`distill`), `fl/state.py` (`_finish_distill`).
-- L138-140 "Each cohort therefore got the same number of steps as in FedAvg": `fl/tasks.py` (`pooled_counts`). Checked
-  on seed 42 in the stored results of the run (CL: 845 / 678 / 445 / 24 / 8 steps, equal to FedAvg's split).
-- L145-150 finetuning: `fl/tasks.py` (`finetune`).
-- L196-209 the system: `redo_imperial/fl/DESIGN.md`, `REAL_RUN/README.md`. GPUs: `results_runs_fl_real1/tasks.csv`,
-  column `gpu`.
-- L210-211 "The same task gives the same weights on the same type of GPU, and slightly different weights on another
-  type": `fl/DESIGN.md`, "Determinism" (measured in the test campaign test1, not in the real run).
-- L215-229 scoring and statistics: `evaluate.py`, `investigation/fedvar_rot_analysis.py` (`compare`),
-  `investigation/real1_analysis.py` (`check`: same people and window counts in both arms of every difference).
+- L70-73 preprocessing: `redo_imperial/data/build_cohorts.py` (module docstring, steps 1 to 4).
+- L75-77 windows and real targets: `data/make_h120.py`, `fl/tasks.py` (masked loss).
+- L79-81 rotations: `data/make_rotations.py`.
+- L83-84 normalisation: `fl/common.py` (`cohort_sums`), run field `norm_from` in the campaign file (finetunes:
+  `source`).
+- L88-95 and Fig. `fig:met-model`, the model: `gpformer_model.py`, `history_gpformer.py` (docstring: the layout, the
+  six statistics, the learned vector for an empty bin, history tokens first in the encoder input).
+- L158-161 rounds, validation, stopping: `fl/state.py` (`_advance_fl`, `_advance_central`, `_sel_score`, `early_stop`).
+- L165-176 FedAvg and Eq. 1: `fl/state.py` (aggregation, `aggregation_weighting: samples`), `client_steps` in the
+  campaign file. "Every client passed over its own data at the same rate" follows from steps in proportion to
+  training windows.
+- L178-191 FedDF and Eq. 2: `fl/tasks.py` (`distill`: teacher forecasts weighted by training windows, squared-error
+  loss, the pool's own future readings not read), `fl/state.py` (`_finish_distill`).
+- L193-198 "each cohort got the same number of steps as in FedAvg": `fl/tasks.py` (`pooled_counts`). Checked on seed
+  42 in the stored results of the run (CL: 845 / 678 / 445 / 24 / 8 steps, equal to FedAvg's split). "The targets on
+  the pool were its own readings": `central_train_only` in the campaign file, `fl/tasks.py` (`central_step`).
+- L200-203 finetuning: `fl/tasks.py` (`finetune`). Which model was finetuned where: the finetune runs of
+  `campaigns/real1` (ABC4D: FedAvg, FedDF, CL) and `campaigns/realft` (Flair, RT-CGM, SENCE: all four).
+- L260-274 scoring and statistics: `evaluate.py`, `investigation/fedvar_rot_analysis.py` (`compare`),
+  `investigation/real1_analysis.py` (`check`: same people and window counts in both arms of every difference.
+  `single_block`: the best single client-site model is chosen again in every draw).
