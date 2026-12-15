@@ -325,6 +325,21 @@ The author runs one session per section at the same time. To keep them from over
     run). The author was told. No number depends on it. Any session that writes where a dataset was held should
     ask the author which version to use.
 
+- 2026-12-15, wording pass across all sections (supervisor's and author's comments, accepted by the author):
+  - Authors: eight, with Nick Oliver (Imperial, Department of Metabolism, Digestion and Reproduction). The author
+    block sits in a `\parbox` so long affiliations wrap.
+  - Abstract rewritten, 150 words: exact terms (RMSE, hypo- and hyperglycaemia, ensemble distillation, finetuning),
+    one RMSE pair at ARISES, data size as patient-days first. New macros `data/all/days`, `data/all/patients`,
+    `data/all/ncohorts` (the nine cohorts, public pool not counted). It now names the finetuning finding and leaves
+    out context length.
+  - Supervisor: stress that the Imperial data cannot be shared. New paragraph under "Federated system" in Methods.
+    This replaces the earlier rule not to single out Imperial, ARISES or ABC4D. Still open: the UCL copies of
+    ARISES and ABC4D (Methods note above), and the Data availability text ("access through Imperial").
+  - Repetition cut. The best borrowed local model at new sites is compared only in the zero-shot subsection. Two
+    interpretations stay in the Discussion only. Methods defines the sites and rotations once. The Discussion keeps
+    only the numbers its argument needs. Captions no longer repeat axis labels and legends.
+  - Introduction and abstract say "federated models", not "shared models".
+
 ### 1b. Citation checks
 
 The author checks every citation by hand. `citation_checks/` holds one file per section with every cited

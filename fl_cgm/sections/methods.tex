@@ -19,26 +19,21 @@ We trained models that forecast glucose from CGM, on nine cohorts of people with
 Four cohorts took no part in that training, and we call them new sites. A local model was trained on one cohort
 alone. Two federated models were trained across the five client sites: federated averaging (FedAvg) and federated
 distillation (FedDF). Each has a centralised reference, trained on the same data held in one place: centralised
-training (CL) for FedAvg, and CL with a pool of public data added (CL + pool) for FedDF. Every training was repeated
-on five splits of the people, called rotations, so that each person was a test person exactly once. Every model was
-also trained with six hours of past readings in place of seven days.
+training (CL) for FedAvg, and CL with a pool of public data added (CL + pool) for FedDF. Every model was also
+trained with six hours of past readings in place of seven days.
 
 \begin{figure}[tbp]
 \centering
 \includegraphics[width=\textwidth]{figures/fig_met_sites.pdf}
-\caption{\textbf{The federation.} Five clients trained the federated models, each on its own dataset. The
-box inside a client is the dataset that it held, with its people and its patient-days of real CGM readings. UCL A,
-B are two clients at University College London. The server passed model weights to and from the clients
-and averaged the client models. For FedDF it also held the public pool and distilled the client models on it. No
-glucose reading left a client.}
+\caption{\textbf{The federation.} Five clients at four institutions trained the federated models, each on its own
+dataset. The server passed model weights to and from the clients and averaged them. For FedDF it also distilled the
+client models on the public pool. No glucose reading left a client.}
 \label{fig:met-sites}
 \end{figure}
 
 \subsection*{Cohorts}
 
-Table~\ref{tab:met-data} gives an overview of the datasets. They form three groups. The \emph{client sites} are the
-five cohorts that trained the federated models. The \emph{new sites} are four cohorts that took no part in that
-training, so they show how a model works on a population it has not seen. The \emph{public pool} is CGM data from
+Table~\ref{tab:met-data} lists the nine cohorts and the public pool. The \emph{public pool} is CGM data from
 \V{pool/nsources} further datasets, with \V{pool/days} patient-days from \V{pool/patients} people. FedDF used
 it for distillation and CL + pool used it as extra training data. It has no validation or test people. The models
 read CGM only.
@@ -52,8 +47,7 @@ University College London Institute of Health Informatics Local Research Ethics 
 \caption{\textbf{Datasets.} Patient-days count real CGM readings only. Test and validation people are per rotation.
 ReplaceBG, Flair and T1D-UOM were taken from the MetaboNet collection~\cite{wolff2026metabonet}, and WISDM, CITY,
 RT-CGM and SENCE from the data packages of the trials. In RT-CGM, readings from a sensor that records every ten
-minutes were left out, which kept \V{data/RT-CGM/patients} of \V{met/dropped/RT-CGM/source} people. Populations are
-short labels.}
+minutes were left out, which kept \V{data/RT-CGM/patients} of \V{met/dropped/RT-CGM/source} people.}
 \label{tab:met-data}
 \small
 \begin{adjustbox}{max width=\textwidth}\begin{tabular}{lllrrlll}
@@ -76,7 +70,8 @@ the \V{met/pred/min} minutes to forecast. The loss is only calculated on targets
 values.
 
 The people of each cohort were split at random into five groups of near-equal size. We ran each experiment five
-times. In rotation $k$, group $k$ was the test set. The validation set was taken from the next group, and its size
+times, called rotations, so that each person was a test person exactly once. In rotation $k$, group $k$ was the test
+set. The validation set was taken from the next group, and its size
 is given in Table~\ref{tab:met-data}. The remaining people formed the training set.
 
 CGM values were normalised to zero mean and unit variance, with the mean and standard deviation of the real readings
@@ -96,17 +91,14 @@ reading.
 \centering
 \includegraphics[width=\textwidth]{figures/fig_met_model.pdf}
 \caption{\textbf{The forecasting model.} Bottom row: the CGM record of one person, oldest on the left, not to scale.
-The last \V{met/ctx/hours} hours before the forecast origin enter the encoder as one token per reading. The
-\V{met/hist/hours1} hours and the \V{met/hist/days2} days before that enter as history tokens, one per bin. A bin
-without a reading gets a learned vector. The decoder returns the change from the last real reading at
-\V{met/pred/steps} steps of \V{met/grid/min} minutes. SD, standard deviation.}
+A history bin without a reading gets a learned vector. SD, standard deviation.}
 \label{fig:met-model}
 \end{figure}
 
 \begin{table}[tbp]
 \centering
-\caption{\textbf{Settings of the model and of the training.} They are the same for all models. What differs between
-the models is in Table~\ref{tab:met-models}.}
+\caption{\textbf{Model and training settings, the same for all models.} What differs is in
+Table~\ref{tab:met-models}.}
 \label{tab:met-settings}
 \small
 % \rr: ragged-right cells (main.tex does not load the array package, so each cell sets it and rows end with
@@ -166,7 +158,7 @@ w^{t+1} = \sum_{k=1}^{5} \frac{n_k}{n}\, w_k^{t},
 \label{eq:met-fedavg}
 \end{equation}
 where $n_k$ is the number of training windows of client $k$ and $n$ is their sum. The average is the global model of
-the next round. Only model weights leave a client. A round had \V{met/fl/steps} optimiser steps in total, and client
+the next round. A round had \V{met/fl/steps} optimiser steps in total, and client
 $k$ took the share $n_k/n$ of them, so every client passed over its own data at the same rate.
 
 \emph{FedDF}~\cite{lin2020feddf} (Fig.~\ref{fig:met-train}b). FedDF adds a distillation step after the averaging. In
@@ -181,13 +173,14 @@ weights as the models,
 where $f(x; w)$ is the forecast of the model with weights $w$. The averaged model was then trained for
 \V{met/distill/steps} steps to bring its own forecast $f(x; \bar{w})$ close to $\bar{y}(x)$, with the mean squared
 error as the loss. The result was the global model $w^{t+1}$, which was validated and sent to the clients. The
-ground truth were not used.
+readings of the pool were not used as targets.
 
 \emph{CL and CL + pool} (Fig.~\ref{fig:met-train}c,d). These are the centralised references of the two federated
 models. In CL the five client cohorts were held in one place and trained as one dataset, with one optimiser. A round
 had \V{met/cl/steps} steps, shared between the cohorts in proportion to their training windows, so each cohort got
 the same number of steps as in FedAvg. CL + pool is CL with the public pool as a sixth training set and
-\V{met/clpool/steps} steps per round, so that the added public pool cohorts does not reduce the number of steps trained on the client cohorts. The pool was not used for validation.
+\V{met/clpool/steps} steps per round, so that adding the pool did not reduce the steps on the client cohorts. The
+pool was not used for validation.
 
 \emph{Finetuning.} A new site continued the training of a federated or centralised model on its own training people,
 for up to \V{met/ft/epochs} epochs of \V{met/ft/steps} steps. It stopped after \V{met/ft/patience} epochs without a
@@ -197,12 +190,10 @@ candidate. FedAvg, FedDF and CL were finetuned at all four new sites, and CL + p
 \begin{figure}[tbp]
 \centering
 \includegraphics[width=\textwidth]{figures/fig_met_train.pdf}
-\caption{\textbf{Training of the federated models and of their centralised references.} \textbf{a}, FedAvg. The
-numbers in a client box are its optimiser steps per round, over the five rotations. \textbf{b}, FedDF. After the
-local training, the averaged model is trained on windows from the public pool to match the weighted mean forecast of
-the five client models. \textbf{c}, CL. \textbf{d}, CL + pool. The left column holds the models trained on
-client-site data only, and the right column the models that also use the public pool. Each federated model (top)
-has its centralised reference below it. MSE, mean squared error.}
+\caption{\textbf{Training of the federated models and of their centralised references.} \textbf{a}, FedAvg. A
+client box gives its optimiser steps per round, as a range over the five rotations. \textbf{b}, FedDF. \textbf{c},
+CL. \textbf{d}, CL + pool. Each federated model (top) has its centralised reference below it. MSE, mean squared
+error.}
 \label{fig:met-train}
 \end{figure}
 
@@ -243,15 +234,20 @@ Model & Trained on & Steps per round & Optimiser state \\
 Four institutions took part (Fig.~\ref{fig:met-sites}). A server, run
 by University College London, passed model weights between the clients and averaged the client models. For FedDF it
 also held the public pool and ran the distillation step. Only model weights and test errors left an institution. No
-glucose reading did. The new sites Flair, RT-CGM and SENCE were held at University College London, and ABC4D at
-Imperial. CL and CL + pool need all client-site data in one place. They were trained at Imperial, which held ARISES
-and copies of the four public client sites and of the public pool.
+glucose reading did.
+
+This mattered most for the two cohorts of Imperial College London. ARISES and ABC4D are clinical study data that
+cannot be shared outside Imperial. In the run, only Imperial's machines read them. With FL, ARISES still trained a
+model together with four other cohorts, and ABC4D still tested it. The other new sites, Flair, RT-CGM and SENCE, were
+held at University College London. CL and CL + pool need all client-site data in one place. They were trained at
+Imperial, which held ARISES and copies of the four public client sites and of the public pool. This was possible only
+because those four cohorts are public. Had a second client site held data that cannot be shared, no single site
+could have run CL.
 
 \subsection*{Evaluation and statistics}
 
-
-We score the models based on the root mean square error (RMSE) in mg/dL at 30, 60 and 120 minutes. For one site it is computed over
-the test windows of all five test set rotations together. Persistence, which repeats the last real reading, is given for reference.
+We scored the models by the root mean square error (RMSE) in mg/dL at 30, 60 and 120 minutes. For one site it is
+computed over the test windows of all five rotations together. Persistence, which repeats the last real reading, is given for reference.
 
 A difference between two models is paired. Both models were scored on the same people and the same windows in every
 rotation. Confidence intervals are 95\% percentile intervals from \V{met/boot/draws} bootstrap draws. Each draw

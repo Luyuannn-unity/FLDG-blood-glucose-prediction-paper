@@ -41,7 +41,9 @@
 \input{generated/numbers.tex}
 
 \title{Federated Learning for Blood Glucose Prediction with Distillation}
-\author{%
+% The block sits in a \parbox of text width, so that long affiliation lines wrap (article's \maketitle sets the
+% author in a tabular cell, which does not wrap).
+\author{\parbox{\dimexpr\textwidth-2\tabcolsep\relax}{\centering
 Luyuan Qi\textsuperscript{1},
 Paul Taylor\textsuperscript{1},
 Rui Sun\textsuperscript{2},
@@ -51,6 +53,7 @@ Jiahao Sun\textsuperscript{5},
 Pantelis Georgiou\textsuperscript{6},
 Nick Oliver\textsuperscript{7},
 Kezhi Li\textsuperscript{1,*}\\[1em]
+\small
 \textsuperscript{1}~Institute of Health Informatics, University College London, London, United Kingdom\\
 \textsuperscript{2}~School of Computing, Newcastle University, Newcastle upon Tyne, United Kingdom\\
 \textsuperscript{3}~Department of Biostatistics \& Health Informatics, Institute of Psychiatry, Psychology \& Neuroscience, King's College London, London, United Kingdom\\
@@ -59,7 +62,7 @@ Kezhi Li\textsuperscript{1,*}\\[1em]
 \textsuperscript{6}~Centre for Bio-Inspired Technology, Imperial College London, London, United Kingdom\\
 \textsuperscript{7}~Department of Metabolism, Digestion and Reproduction, Imperial College London, London, United Kingdom\\[1em]
 \textsuperscript{*}~E-mail: ken.li@ucl.ac.uk
-}
+}}
 % NOTE (author): (a) Taiyu Zhu confirmed 2026-09-09: KCL only, Oxford removed;
 % (b) FLock.io line matches the affiliation printed in arXiv:2410.17933;
 % (c) add department for Manchester if wanted;

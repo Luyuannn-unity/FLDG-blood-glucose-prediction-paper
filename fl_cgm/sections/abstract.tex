@@ -1,15 +1,17 @@
 % paper/fl_cgm/sections/abstract.tex : the abstract of the paper. main.tex inputs this file.
 % One session edits one section file. Rules, sources of numbers and citation checks: ../WRITING_GUIDE.md
+% 2026-12-15 (supervisor: plain but too plain; give patient-days first). 150 words, the npj limit. Clinical terms
+% (hypo- and hyperglycaemia, RMSE) and one RMSE pair in place of vaguer wording. Size of the data as patient-days,
+% people and cohorts. The finetuning finding of the Discussion is added. Context-length finding left out for space.
 % ---------------------------------------------------------------------------
 \begin{abstract}
-Forecasts from continuous glucose monitoring can warn people with type 1 diabetes before glucose goes too high or too
-low. Good models need data from many people, but clinical data stay at the sites that collect them. We trained
-forecasting models by federated learning across four institutions over the internet, with five client cohorts
-(\V{data/client/patients} people) and four further sites that never took part in training (\V{data/new/patients}
-people). At 30 minutes, every federated model was more accurate than each client's own model. The gain was largest
-where data were scarce: error fell by \DA{client_vs_local/30/FedDFvsLocal/ARISES}~mg/dL in a hospital cohort of
-\V{data/ARISES/patients} people. Federated averaging trailed a model trained on all data pooled in one place. Adding
-ensemble distillation on public data closed that gap. At new sites, the shared models helped most at short horizons.
-A seven-day input context helped shared models more than single-site models. Federated learning can give small
-clinics the benefit of large datasets without moving patient data.
+Forecasts from continuous glucose monitoring (CGM) can warn people with type 1 diabetes of coming hypo- and
+hyperglycaemia. Models need large, varied data, but clinical CGM data cannot leave the institutions that hold them.
+We deployed federated learning (FL) across four UK institutions, with nine cohorts: \V{data/all/days} patient-days of
+CGM from \V{data/all/patients} people. Five client sites trained together, and four new sites tested the model. At every
+client site, federated models had lower root mean square error (RMSE) than the site's own model. The smallest sites
+gained most: in a hospital cohort of \V{data/ARISES/patients} people, the 30-minute RMSE fell from
+\R{30/Local/ARISES} to \R{30/FedDF/ARISES}~mg/dL. Federated averaging trailed centralised training, and ensemble
+distillation on public data closed most of this gap. New sites gained too: small ones by using the model as it was,
+large ones by finetuning it. FL gives small clinics the benefit of large datasets without moving patient data.
 \end{abstract}

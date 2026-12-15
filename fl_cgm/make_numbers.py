@@ -292,6 +292,10 @@ def main():
     for r, (n, d) in tot.items():
         M.put(f"data/{r}/patients", comma(n))
         M.put(f"data/{r}/days", comma(round(d)))
+    # all nine cohorts together (abstract, 2026-12-15)
+    M.put("data/all/patients", comma(sum(n for n, _ in tot.values())))
+    M.put("data/all/days", comma(round(sum(d for _, d in tot.values()))))
+    M.put("data/all/ncohorts", str(len(CLIENTS) + len(NEW)))
     (OUT / "tab_data.tex").write_text("\n".join(data_rows) + "\n", encoding="utf-8")
 
     pool = json.loads((REDO / "data" / "cohorts_h120" / "DFOUT_pool" / "pool_summary.json").read_text(encoding="utf-8"))

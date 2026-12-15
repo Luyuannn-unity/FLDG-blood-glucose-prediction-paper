@@ -14,7 +14,7 @@
 % five models and the scoring, so that the table and figures can be read before the Methods. It points at the two
 % tables of the Methods in place of a design figure.
 The study used three kinds of data (Table~\ref{tab:met-data}). The \emph{client sites} are the five cohorts that
-trained together: ReplaceBG and CITY at University College London, T1D-UOM at University of Manchester, WISDM at Newcastle University and ARISES
+trained together: ReplaceBG and CITY at University College London, T1D-UOM at the University of Manchester, WISDM at Newcastle University and ARISES
 at Imperial College London. They held \V{data/client/patients} people and \V{data/client/days} patient-days of CGM
 readings. The \emph{new sites} are four cohorts that took no part in training: ABC4D, Flair, RT-CGM and SENCE, with
 \V{data/new/patients} people. They show how a model works for a population it has not seen. The \emph{public pool}
@@ -22,12 +22,18 @@ holds \V{pool/patients} people from \V{pool/nsources} public CGM datasets that b
 
 We compared five models of the same design (Table~\ref{tab:met-models}). Each forecasts the next 120 minutes from up
 to seven days of past readings. A \emph{local} model is trained on one cohort alone. It is what a site can do without
-sharing, and is the baseline we compare our federated experiments to. The other four are trained on the all five client cohorts. Two are federated models (FedAvg and FedDF). Each site trains on its own data and sends only model weights to a server, which averages them after every round. Two are models trained with centralised learning (CL). In CL, a model is trained with the five client site datasets in one place. Privacy rules usually prevent this, so CL experiments serve as an upper-bound reference and not an option for a clinic. Because FedDF trains the averaged model on the public pool datasets to match the forecasts of the site models, to ensure a fair comparison we performed CL with just the client site data, and also client site data \textbf{plus} the public pooled datasets (we called this CL + pool). Thus the FedAvg is directly comparable to plain CL, and FedDF is directly comparable to CL + pool. 
+sharing, and it is the baseline for the federated models. The other four models learn from all five client cohorts.
+Two are federated: federated averaging (FedAvg) and federated distillation (FedDF). In both, each site trains on its
+own data and sends only model weights to a server, which averages them after every round. FedDF then trains the
+averaged model on the public pool to match the forecasts of the site models. The other two use centralised learning
+(CL), with the five client cohorts in one place. CL is an upper-bound reference, not an option for a clinic. Plain CL
+uses the client cohorts only, and CL + pool adds the public pool. So each federated model has a reference that saw
+the same data: CL for FedAvg, and CL + pool for FedDF.
 
-
-Each data was split into partitions by patients. Each experiment is conducted 5 times, with 1 partition being the test set. We report the root mean square error (RMSE) in mg/dL at 30, 60 and 120 minutes, pooled over the 5 runs. 
-Table~\ref{tab:res-master} gives the RMSE of every model at every site. The figures show the same results as
-differences from each site's own local model, with 95\% confidence intervals.
+We split the people of each cohort into five groups and ran every experiment five times, once with each group as the
+test set (Methods). We report the root mean square error (RMSE) in mg/dL at 30, 60 and 120 minutes, over the test
+people of all five runs together. Table~\ref{tab:res-master} gives the RMSE of every model at every site. The figures
+show differences from each site's own local model, with 95\% confidence intervals.
 
 \subsection*{Federated learning beats local training and approaches centralised training}
 
@@ -41,18 +47,17 @@ the same site. Zero is the local model, and a point to the left of zero is a bet
 \begin{figure}[tb]
 \centering
 \includegraphics[width=\textwidth]{figures/fig_res_client.pdf}
-\caption{\textbf{Client sites: the federated and centralised models against the site's own local model.} RMSE of the model minus RMSE of
-the local model of the same site, in mg/dL, with 95\% confidence interval. Zero is the local model. Blue: trained on
-the five client cohorts. Orange: the same, with the public pool. Filled circles are federated models and open squares
-are their centralised partners. The two blocks have different scales.}
+\caption{\textbf{Client sites: federated and centralised models against the site's own local model.} Bars are 95\%
+confidence intervals. Each federated model (filled circle) has its centralised reference (open square) in the same
+colour. Orange models also used the public pool. Large and small sites are on different scales.}
 \label{fig:res-client}
 \end{figure}
 
 \subsubsection*{Federated models beat the local models of the client sites}
 
 We compare the federated models with models trained locally at each client site, in two places: at
-the client site itself, and at the four new sites, where no model had trained. The local models that the \textbf{new sites} trained for
-themselves are a different baseline, and we turn to them in the next section.
+the client site itself, and at the four new sites, where no model had trained. The local models that the new sites
+trained for themselves are a different baseline, and we turn to them in the zero-shot subsection below.
 
 The gain from FL depended on how much data a site had, so we group the sites by size. We call a site small if it
 holds fewer than \V{def/small/days} patient-days of CGM. T1D-UOM, ARISES and ABC4D are small, with
@@ -74,10 +79,7 @@ the five local models at every new site and horizon (\V{ood/wins} of \V{ood/ncel
 Table~\ref{tab:res-master}). Size mattered here too. Against the local models of the three large client sites, FedAvg
 lowered the 30-minute error by \V{ood/30/FedAvg/vslarge/abs}~mg/dL and FedDF by \V{ood/30/FedDF/vslarge/abs}, averaged
 over the four new sites. Against the local models of the two small client sites, the gain was
-\V{ood/30/FedAvg/vssmall/abs} and \V{ood/30/FedDF/vssmall/abs}~mg/dL. Even the best of the five local models at each
-new site, chosen on the test data, had a higher error than both federated models at every new site and horizon. The
-gap to the best one was \V{ood/30/FedAvg/vsbest/abs}~mg/dL for FedAvg and \V{ood/30/FedDF/vsbest/abs} for FedDF at 30
-minutes, and \V{ood/120/FedAvg/vsbest/abs} and \V{ood/120/FedDF/vsbest/abs} at 120 minutes.
+\V{ood/30/FedAvg/vssmall/abs} and \V{ood/30/FedDF/vssmall/abs}~mg/dL.
 
 \subsubsection*{FedAvg falls short of CL, and distillation closes most of the gap}
 
@@ -91,9 +93,8 @@ FedAvg beat the local models, but it did not reach CL. CL had a lower error than
 every new site, at all three horizons (\V{cl/FedAvg/behind} of \V{cl/ncells} comparisons). At 30 minutes the gap was
 \DA{client_vs_cl/30/FedAvgvsCL/mean}~mg/dL averaged over the five client sites and
 \DA{new_vs_cl/30/FedAvgvsCL/mean}~mg/dL over the four new sites. It was widest at CITY
-(\DA{client_vs_cl/30/FedAvgvsCL/CITY}~mg/dL). This gap is large next to what FedAvg gained. At the three large client
-sites FedAvg lowered the error of the local model by \DA{client_vs_local_big3/30/FedAvgvsLocal/mean}~mg/dL, and CL
-lowered it by \DA{client_vs_local_big3/30/CLvsLocal/mean}.
+(\DA{client_vs_cl/30/FedAvgvsCL/CITY}~mg/dL). This gap is large next to what FedAvg gained at the three large client
+sites, where CL lowered the error of the local model by \DA{client_vs_local_big3/30/CLvsLocal/mean}~mg/dL.
 
 FedDF adds distillation on the public pool to FedAvg, and CL + pool adds the same pool to the training data of CL.
 With the pool on both sides, most of the gap closed. At 30 minutes FedDF came within
@@ -122,13 +123,10 @@ is, with no training at the new site.
 \begin{figure}[tb]
 \centering
 \includegraphics[width=\textwidth]{figures/fig_res_new.pdf}
-\caption{\textbf{New sites: borrowed, federated and centralised models against the new site's own local model,
-zero-shot.}
-RMSE of the model minus RMSE of the local model trained at the new site, in mg/dL, with 95\% confidence interval.
-Colours and markers as in Fig.~\ref{fig:res-client}. Triangles are the local models of the five client sites, scored
-at the new site: the best of the five and the mean of the five. The best is chosen on the test data, and its interval
-covers that choice. At the large new sites the mean of the five is off the scale, and its value is printed at the
-right edge.}
+\caption{\textbf{New sites, zero-shot: borrowed, federated and centralised models against the new site's own local
+model.} Bars are 95\% confidence intervals. Triangles: the local models of the five client sites, used at the new
+site (the best of the five, chosen on the test data, and the mean of the five). Values off the scale are printed at
+the right edge. Markers as in Fig.~\ref{fig:res-client}.}
 \label{fig:res-new}
 \end{figure}
 
@@ -165,11 +163,9 @@ model before and after finetuning at the three large new sites.
 \begin{figure}[tb]
 \centering
 \includegraphics[width=\textwidth]{figures/fig_res_ft.pdf}
-\caption{\textbf{Large new sites: the federated and centralised models before and after finetuning, against the
-site's own local model.} RMSE of the model minus RMSE of the local model trained at the new site, in mg/dL. Pale
-marks: the zero-shot model, as in Fig.~\ref{fig:res-new}. Full marks: the same model after finetuning at the new site,
-with 95\% confidence interval. Colours and markers as in Fig.~\ref{fig:res-client}. ABC4D is not shown, because
-finetuning there kept the starting model.}
+\caption{\textbf{Large new sites: federated and centralised models before and after finetuning, against the site's
+own local model.} Pale marks are the zero-shot models of Fig.~\ref{fig:res-new}. Bars are 95\% confidence intervals.
+ABC4D is not shown, because finetuning there kept the starting model.}
 \label{fig:res-ft}
 \end{figure}
 
@@ -182,8 +178,7 @@ federated models had lost most.
 After finetuning, all four models beat the site's own local model at every site and horizon
 (\V{ft/new/vsLocal/sig} of \V{ft/new/ncells} cases). FedDF minus the local model was \D{ft/30/FedDFftvsLocal/mean}~mg/dL at 30 minutes and
 \D{ft/120/FedDFftvsLocal/mean} at 120 minutes. FedAvg minus the local model was \D{ft/30/FedAvgftvsLocal/mean} and
-\D{ft/120/FedAvgftvsLocal/mean}. So the zero-shot loss at 120 minutes turned into a gain. On the same data
-and with the same budget, starting from a federated model was better than starting from scratch.
+\D{ft/120/FedAvgftvsLocal/mean}. So the zero-shot loss at 120 minutes turned into a gain.
 
 The starting model still mattered. FedDF stayed ahead of FedAvg after finetuning
 (\D{ft/30/FedDFftvsFedAvgft/mean}~mg/dL at 30 minutes), and FedAvg stayed behind CL
@@ -203,13 +198,12 @@ scored it at the client sites (Fig.~\ref{fig:res-context}).
 \begin{figure}[tb]
 \centering
 \includegraphics[width=\textwidth]{figures/fig_res_context.pdf}
-\caption{\textbf{Seven days of context against six hours, client sites.} RMSE of each model minus RMSE of the same
-model with six hours of context, in mg/dL, mean over the client sites, with 95\% confidence interval. Negative means
-the longer context is better. Colours and markers as in Fig.~\ref{fig:res-client}.}
+\caption{\textbf{Seven days of context against six hours, client sites.} Each model against the same model with six
+hours of context, over all five client sites and over the three large ones. Bars are 95\% confidence intervals.}
 \label{fig:res-context}
 \end{figure}
 
-The longer context helped every model at 120 minutes, but it helped the federated and centralised models more. Over the five clients it
+The longer context helped every model at 120 minutes, but it helped the federated and centralised models more. Over the five client sites it
 lowered the error at 120 minutes by \DA{lc_vs_6h/120/FedDFvsFedDF6h/mean}~mg/dL for FedDF,
 \DA{lc_vs_6h/120/FedAvgvsFedAvg6h/mean} for FedAvg and \DA{lc_vs_6h/120/CLvsCL6h/mean} for CL, against
 \DA{lc_vs_6h/120/LocalvsLocal6h/mean} for the local model. At 30 minutes the local model did not gain at all
@@ -217,6 +211,3 @@ lowered the error at 120 minutes by \DA{lc_vs_6h/120/FedDFvsFedDF6h/mean}~mg/dL 
 therefore changed how FL compares with local training. At the three large clients at 120 minutes, FedAvg was worse than the local model
 with six hours of context (\D{vs_local_6h_big3/120/FedAvg6hvsLocal6h/mean}~mg/dL) and better with seven days
 (\D{client_vs_local_big3/120/FedAvgvsLocal/mean}).
-
-We report this comparison as a reference for others who build federated forecasting models. In our experiments a longer
-history of readings helped federated training more than local training, so it is worth trying.
