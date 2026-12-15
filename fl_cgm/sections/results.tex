@@ -67,9 +67,7 @@ the 30-minute error by \DA{client_vs_local_big3/30/FedAvgvsLocal/mean}~mg/dL and
 \V{fl/big3/local30/max}~mg/dL. The two small client sites gained more. FedAvg lowered the error by
 \DA{client_vs_local/30/FedAvgvsLocal/T1D-UOM}~mg/dL at T1D-UOM and by \DA{client_vs_local/30/FedAvgvsLocal/ARISES} at
 ARISES. FedDF lowered it by \DA{client_vs_local/30/FedDFvsLocal/T1D-UOM} and
-\DA{client_vs_local/30/FedDFvsLocal/ARISES}. The gains were of similar size at 60 and 120 minutes. A small site cannot
-train a good model alone. The local model of ARISES reached its best validation score by round
-\V{conv/LocalLCARISES/max} of \V{met/rounds} in every rotation.
+\DA{client_vs_local/30/FedDFvsLocal/ARISES}. The gains were of similar size at 60 and 120 minutes.
 
 The federated models also generalised better to the new sites. There, FedAvg and FedDF had a lower error than each of
 the five local models at every new site and horizon (\V{ood/wins} of \V{ood/ncells} comparisons,
