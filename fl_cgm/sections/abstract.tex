@@ -4,7 +4,7 @@
 \begin{abstract}
 Forecasts from continuous glucose monitoring can warn people with type 1 diabetes before glucose goes too high or too
 low. Good models need data from many people, but clinical data stay at the sites that collect them. We trained
-forecasting models by federated learning across three institutions over the internet, with five client cohorts
+forecasting models by federated learning across four institutions over the internet, with five client cohorts
 (\V{data/client/patients} people) and four further sites that never took part in training (\V{data/new/patients}
 people). At 30 minutes, every federated model was more accurate than each client's own model. The gain was largest
 where data were scarce: error fell by \DA{client_vs_local/30/FedDFvsLocal/ARISES}~mg/dL in a hospital cohort of
