@@ -5,6 +5,10 @@ claim it must carry, and what was seen in the source. The author ticks each one 
 
 Files: `introduction.md`, and later `results.md`, `discussion.md`, `methods.md`, `abstract.md`.
 
+`ALL_CITATIONS.md` is one table of every citation in the paper (reference number, paper, our sentence, what we
+say the paper says, the quote seen, fit). It is a snapshot of 2026-12-11, built from the section files above. When a
+cited sentence changes, update the section file first, then the row in the table.
+
 ## Rules for every session that writes the paper
 
 1. When you add, move or reword a cited sentence in `sections/<section>.tex`, update `citation_checks/<section>.md`
